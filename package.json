@@ -1,0 +1,22 @@
+{
+  "name": "thaifix",
+  "version": "1.0.0",
+  "description": "ThaiFix — real-time Thai keyboard layout-shift fixing and spell checking for Chrome. 100% client-side, zero telemetry.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "eslint": "^9.12.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}
