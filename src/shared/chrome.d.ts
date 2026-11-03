@@ -52,6 +52,16 @@ declare namespace chrome {
 
   namespace tabs {
     function sendMessage<TResponse = unknown>(tabId: number, msg: unknown): Promise<TResponse>;
+    /**
+     * Narrowest query shape used by the SW (active tab lookup). `url` is only
+     * present because host_permissions grant http/https visibility; SW uses it
+     * to extract the hostname for site-state queries — never page content.
+     */
+    interface Tab {
+      id?: number;
+      url?: string;
+    }
+    function query(info: { active?: boolean; lastFocusedWindow?: boolean }): Promise<Tab[]>;
   }
 
   namespace commands {
