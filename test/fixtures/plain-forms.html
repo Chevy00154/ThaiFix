@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- Fixture: plain <input>/<textarea> matrix for ThaiFix integration tests
+     (.docs/6_TASKS.md 1.7; used by test/integration/** in Phase 4+).
+     Static content only — no user data, no scripts. -->
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <title>ThaiFix fixture — plain forms</title>
+    <style>
+      body { font-family: sans-serif; max-width: 40rem; margin: 2rem auto; }
+      fieldset { margin-bottom: 1rem; }
+      label { display: block; margin: 0.25rem 0; }
+      input, textarea { width: 100%; }
+    </style>
+  </head>
+  <body>
+    <h1>ThaiFix fixture — plain forms</h1>
+
+    <fieldset>
+      <legend>Monitored (expected: input/textarea)</legend>
+      <label>text <input type="text" id="f-text" placeholder="cdh;" /></label>
+      <label>search <input type="search" id="f-search" /></label>
+      <label>email <input type="email" id="f-email" /></label>
+      <label>tel <input type="tel" id="f-tel" /></label>
+      <label>url <input type="url" id="f-url" /></label>
+      <label>textarea <textarea id="f-textarea" rows="3"></textarea></label>
+      <label>contenteditable <div id="f-ce" contenteditable="true" style="border: 1px solid #ccc; min-height: 2rem"></div></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Hard-blocked (expected: never observed — 3_UX_FLOW.md §3.2)</legend>
+      <label>password <input type="password" id="f-password" /></label>
+      <label>autocomplete=new-password <input type="text" id="f-newpw" autocomplete="new-password" /></label>
+      <label>autocomplete=cc-number <input type="text" id="f-cc" autocomplete="cc-number" /></label>
+      <label>number (out of scope) <input type="number" id="f-number" /></label>
+      <label>readonly textarea <textarea id="f-readonly" readonly>แก้ว</textarea></label>
+      <label>data-tfx-block wrapper
+        <div data-tfx-block><input type="text" id="f-blocked" /></div>
+      </label>
+    </fieldset>
+  </body>
+</html>
