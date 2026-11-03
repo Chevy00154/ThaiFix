@@ -35,6 +35,12 @@ declare namespace chrome {
     interface MessageSender {
       tab?: { id?: number };
     }
+    /** Narrowest manifest view used by extension pages (version display). */
+    interface ManifestInfo {
+      version: string;
+    }
+    function getManifest(): ManifestInfo;
+    function openOptionsPage(): Promise<void>;
     function sendMessage<TResponse = unknown>(msg: unknown): Promise<TResponse>;
     const onMessage: {
       addListener(
@@ -68,6 +74,10 @@ declare namespace chrome {
     const onCommand: {
       addListener(cb: (command: string) => void): void;
     };
+  }
+
+  namespace i18n {
+    function getMessage(name: string, substitutions?: string | string[]): string;
   }
 
   namespace action {

@@ -1,9 +1,53 @@
 <!doctype html>
-<!-- Placeholder — implemented in task 1.8, 5.1 (see .docs/6_TASKS.md). -->
+<!-- Popup skeleton — task 1.8; full polish lands in task 5.1 (.docs/6_TASKS.md).
+     All visible strings come from _locales via data-i18n (Thai-first, PRD §8). -->
 <html lang="th">
   <head>
     <meta charset="utf-8" />
+    <link rel="stylesheet" href="popup.css" />
     <title>ThaiFix</title>
   </head>
-  <body></body>
+  <body>
+    <header>
+      <img src="../../assets/icons/32.png" alt="" width="24" height="24" />
+      <h1 data-i18n="extName"></h1>
+    </header>
+
+    <main>
+      <label class="row master">
+        <input type="checkbox" id="master-toggle" />
+        <span>
+          <span class="label" data-i18n="popupMaster"></span>
+          <span class="hint" data-i18n="popupMasterHint"></span>
+        </span>
+      </label>
+
+      <section class="row site" id="site-section">
+        <label>
+          <input type="checkbox" id="site-toggle" />
+          <span>
+            <span class="label" data-i18n="popupSite"></span>
+            <span class="hint" id="site-host"></span>
+          </span>
+        </label>
+        <span class="badge" id="site-badge"></span>
+      </section>
+
+      <section class="row placeholder" aria-disabled="true">
+        <span class="label" data-i18n="popupFeatures"></span>
+        <ul>
+          <li data-i18n="popupFeatureLayout"></li>
+          <li data-i18n="popupFeatureSpell"></li>
+          <li data-i18n="popupFeatureAdvisory"></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <span id="version"></span>
+      <button type="button" id="open-options" data-i18n="popupSettingsLink"></button>
+    </footer>
+
+    <script type="module" src="popup.js"></script>
+  </body>
 </html>

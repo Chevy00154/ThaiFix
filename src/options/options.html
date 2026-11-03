@@ -1,9 +1,36 @@
 <!doctype html>
-<!-- Placeholder — implemented in task 1.8, 5.4–5.7 (see .docs/6_TASKS.md). -->
+<!-- Options skeleton — task 1.8; sections are implemented in tasks 5.4–5.7 (.docs/6_TASKS.md). -->
 <html lang="th">
   <head>
     <meta charset="utf-8" />
-    <title>ThaiFix — การตั้งค่า</title>
+    <link rel="stylesheet" href="options.css" />
+    <title data-i18n="optionsTitle"></title>
   </head>
-  <body></body>
+  <body>
+    <h1 data-i18n="extName"></h1>
+
+    <section>
+      <h2 data-i18n="optionsDict"></h2>
+      <p class="todo" data-i18n="optionsTodo5_4"></p>
+    </section>
+
+    <section>
+      <h2 data-i18n="optionsGeneral"></h2>
+      <p class="todo" data-i18n="optionsTodo5_5"></p>
+    </section>
+
+    <section>
+      <h2 data-i18n="optionsPrivacy"></h2>
+      <p data-i18n="privacyPromiseTh"></p>
+      <p class="todo" data-i18n="optionsTodo5_6"></p>
+    </section>
+
+    <section>
+      <h2 data-i18n="optionsDiagnostics"></h2>
+      <p class="todo" data-i18n="optionsTodo5_7"></p>
+    </section>
+
+    <footer><span id="version"></span></footer>
+    <script type="module" src="options.js"></script>
+  </body>
 </html>

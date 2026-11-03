@@ -1,1 +1,65 @@
-/* Placeholder — implemented in task 1.8/5.1 (see .docs/6_TASKS.md). */
+/* Popup skeleton styles — task 1.8 (design tokens land in 4.2/5.1 per UX §9). */
+:root {
+  --tfx-font: system-ui, 'Noto Sans Thai', 'Leelawadee UI', sans-serif;
+  --tfx-bg: #ffffff;
+  --tfx-fg: #111827;
+  --tfx-border: #e5e7eb;
+  --tfx-accent: #2563eb;
+  --tfx-ok: #059669;
+  --tfx-bad: #dc2626;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tfx-bg: #1f2937;
+    --tfx-fg: #f9fafb;
+    --tfx-border: #374151;
+    --tfx-accent: #60a5fa;
+    --tfx-ok: #34d399;
+    --tfx-bad: #f87171;
+  }
+}
+
+body {
+  font-family: var(--tfx-font);
+  background: var(--tfx-bg);
+  color: var(--tfx-fg);
+  width: 320px;
+  margin: 0;
+  font-size: 14px;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--tfx-border);
+}
+header h1 { font-size: 15px; margin: 0; }
+main { padding: 10px 12px; display: grid; gap: 10px; }
+.row { display: flex; align-items: flex-start; gap: 8px; }
+.row label { display: flex; gap: 8px; flex: 1; align-items: flex-start; }
+.label { display: block; font-weight: 600; }
+.hint { display: block; opacity: 0.7; font-size: 12px; }
+.site { justify-content: space-between; border: 1px solid var(--tfx-border); border-radius: 8px; padding: 8px; }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--tfx-border); }
+.badge.ok { color: var(--tfx-ok); border-color: var(--tfx-ok); }
+.badge.bad { color: var(--tfx-bad); border-color: var(--tfx-bad); }
+.placeholder { opacity: 0.55; }
+.placeholder ul { margin: 4px 0 0; padding-left: 18px; }
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-top: 1px solid var(--tfx-border);
+  font-size: 12px;
+}
+button {
+  font-family: inherit;
+  background: none;
+  border: 1px solid var(--tfx-border);
+  border-radius: 6px;
+  color: var(--tfx-accent);
+  cursor: pointer;
+  padding: 4px 8px;
+}

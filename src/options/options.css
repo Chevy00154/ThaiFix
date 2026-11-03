@@ -1,1 +1,35 @@
-/* Placeholder — implemented in task 1.8 (see .docs/6_TASKS.md). */
+/* Options skeleton styles — task 1.8 (theme system lands in 4.2/5.5). */
+:root {
+  --tfx-font: system-ui, 'Noto Sans Thai', 'Leelawadee UI', sans-serif;
+  --tfx-bg: #ffffff;
+  --tfx-fg: #111827;
+  --tfx-border: #e5e7eb;
+  --tfx-accent: #2563eb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --tfx-bg: #1f2937;
+    --tfx-fg: #f9fafb;
+    --tfx-border: #374151;
+    --tfx-accent: #60a5fa;
+  }
+}
+body {
+  font-family: var(--tfx-font);
+  background: var(--tfx-bg);
+  color: var(--tfx-fg);
+  max-width: 44rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  line-height: 1.6;
+}
+section {
+  border: 1px solid var(--tfx-border);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+}
+h1 { font-size: 1.25rem; }
+h2 { font-size: 1.05rem; margin-top: 0; }
+.todo { opacity: 0.6; font-style: italic; }
+footer { opacity: 0.7; font-size: 0.85rem; }
