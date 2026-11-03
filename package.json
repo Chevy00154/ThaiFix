@@ -10,7 +10,9 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "dev": "node esbuild.config.mjs --watch",
+    "build": "node esbuild.config.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.24.0",
