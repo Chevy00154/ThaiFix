@@ -1,0 +1,7 @@
+# Normalize all text files to LF in both index and working tree
+# (cross-platform consistency; ends the CRLF conversion warnings).
+* text=auto eol=lf
+
+# Binaries
+*.png binary
+*.zip binary
