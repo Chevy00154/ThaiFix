@@ -47,8 +47,8 @@ declare namespace chrome {
         cb: (
           msg: unknown,
           sender: MessageSender,
-          sendResponse: (resp: unknown) => void
-        ) => boolean | void
+          sendResponse: (resp: unknown) => void,
+        ) => boolean | void,
       ): void;
     };
     const onInstalled: {

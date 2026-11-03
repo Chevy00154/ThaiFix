@@ -44,9 +44,9 @@ function renderStatus(host: string | null, settings: Settings, siteEnabled: bool
 async function refresh(): Promise<void> {
   const resp: unknown = await chrome.runtime.sendMessage(msg('GET_SETTINGS'));
   const settings = migrateSettings(
-    (resp !== null && typeof resp === 'object' && 'settings' in resp)
+    resp !== null && typeof resp === 'object' && 'settings' in resp
       ? (resp as { settings: unknown }).settings
-      : undefined
+      : undefined,
   );
 
   const master = $<HTMLInputElement>('master-toggle');
@@ -86,7 +86,7 @@ async function onSiteChange(): Promise<void> {
   if (host.length === 0) return;
   try {
     const resp: unknown = await chrome.runtime.sendMessage(
-      msg('SET_SITE_ENABLED', { host, enabled: checked })
+      msg('SET_SITE_ENABLED', { host, enabled: checked }),
     );
     if (isMsg(resp) || (resp !== null && typeof resp === 'object' && 'ok' in resp)) {
       // SW persisted + broadcast; just re-render from source of truth.

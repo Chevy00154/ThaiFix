@@ -1,0 +1,7 @@
+# SSOT docs are prose-first; prettier's md reflow would churn them
+.docs/
+dist/
+node_modules/
+coverage/
+releases/
+package-lock.json

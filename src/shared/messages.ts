@@ -37,7 +37,11 @@ export interface BadgeUpdatePayload {
 /** SITE_STATE_QUERY response. */
 export type SiteStateResponse = SiteState;
 
-export function msg<TPayload>(type: MsgType, payload?: TPayload, requestId?: string): Msg<TPayload> {
+export function msg<TPayload>(
+  type: MsgType,
+  payload?: TPayload,
+  requestId?: string,
+): Msg<TPayload> {
   return requestId === undefined
     ? payload === undefined
       ? { type }

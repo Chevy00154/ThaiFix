@@ -87,7 +87,8 @@ export function migrateSettings(raw: unknown): Settings {
   }
 
   if (r['layout'] === 'kedmanee' || r['layout'] === 'pattachote') s.layout = r['layout'];
-  if (r['theme'] === 'auto' || r['theme'] === 'light' || r['theme'] === 'dark') s.theme = r['theme'];
+  if (r['theme'] === 'auto' || r['theme'] === 'light' || r['theme'] === 'dark')
+    s.theme = r['theme'];
 
   if (typeof r['hotkey'] === 'object' && r['hotkey'] !== null) {
     const h = r['hotkey'] as Record<string, unknown>;

@@ -40,7 +40,8 @@ const copyStatic = {
   name: 'tfx-copy-static',
   setup(b) {
     b.onStart(() => {
-      for (const [src, dest] of COPY_DIRS) cpSync(join(ROOT, src), join(ROOT, dest), { recursive: true });
+      for (const [src, dest] of COPY_DIRS)
+        cpSync(join(ROOT, src), join(ROOT, dest), { recursive: true });
       for (const [src, dest] of COPY_FILES) {
         mkdirSync(dirname(join(ROOT, dest)), { recursive: true });
         copyFileSync(join(ROOT, src), join(ROOT, dest));
@@ -67,11 +68,7 @@ const builds = [
   {
     ...common,
     format: 'iife',
-    entryPoints: [
-      'src/content/content-main.ts',
-      'src/popup/popup.ts',
-      'src/options/options.ts',
-    ],
+    entryPoints: ['src/content/content-main.ts', 'src/popup/popup.ts', 'src/options/options.ts'],
   },
   {
     ...common,
@@ -90,20 +87,24 @@ function verifyDist(results) {
   const manifest = JSON.parse(readFileSync(join(DIST, 'manifest.json'), 'utf8'));
   const refs = new Set([`_locales/${manifest.default_locale}/messages.json`]);
   for (const size of Object.keys(manifest.icons ?? {})) refs.add(manifest.icons[size]);
-  for (const size of Object.keys(manifest.action?.default_icon ?? {})) refs.add(manifest.action.default_icon[size]);
+  for (const size of Object.keys(manifest.action?.default_icon ?? {}))
+    refs.add(manifest.action.default_icon[size]);
   if (manifest.action?.default_popup) refs.add(manifest.action.default_popup);
   if (manifest.options_ui?.page) refs.add(manifest.options_ui.page);
   if (manifest.background?.service_worker) refs.add(manifest.background.service_worker);
   for (const cs of manifest.content_scripts ?? []) for (const js of cs.js ?? []) refs.add(js);
 
-  for (const ref of refs) if (!existsSync(join(DIST, ref))) fail(`manifest ref missing in dist/: ${ref}`);
+  for (const ref of refs)
+    if (!existsSync(join(DIST, ref))) fail(`manifest ref missing in dist/: ${ref}`);
 
   let outputs = 0;
   for (const r of results) {
     for (const [out, meta] of Object.entries(r.metafile.outputs)) {
       outputs += 1;
       if ((meta.imports ?? []).length > 0) {
-        fail(`output not self-contained: ${out} imports ${meta.imports.map((i) => i.path).join(', ')}`);
+        fail(
+          `output not self-contained: ${out} imports ${meta.imports.map((i) => i.path).join(', ')}`,
+        );
       }
     }
   }
@@ -111,7 +112,9 @@ function verifyDist(results) {
     console.error(`tfx: dist verification FAILED (${failed} issue(s))`);
     process.exit(1);
   }
-  console.log(`tfx: dist verified — ${refs.size} manifest refs present, ${outputs} outputs, all self-contained`);
+  console.log(
+    `tfx: dist verified — ${refs.size} manifest refs present, ${outputs} outputs, all self-contained`,
+  );
 }
 
 if (isWatch) {

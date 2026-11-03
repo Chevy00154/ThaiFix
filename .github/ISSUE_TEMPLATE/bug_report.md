@@ -1,8 +1,8 @@
 ---
-name: "🐛 Bug report"
+name: '🐛 Bug report'
 about: Something doesn't work as specified
-labels: ["bug"]
-title: "[bug] "
+labels: ['bug']
+title: '[bug] '
 ---
 
 ## Environment

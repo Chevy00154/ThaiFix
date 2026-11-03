@@ -1,8 +1,8 @@
 ---
-name: "✨ Feature request"
+name: '✨ Feature request'
 about: Suggest an improvement (check .docs/1_PRD.md scope first)
-labels: ["enhancement"]
-title: "[feat] "
+labels: ['enhancement']
+title: '[feat] '
 ---
 
 ## Problem to solve

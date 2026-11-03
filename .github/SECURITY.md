@@ -33,7 +33,7 @@ any code path that:
 
 ## Supported versions
 
-| Version | Supported |
-|---|---|
-| `1.0.x` (`main`) | ✅ |
-| older | ❌ |
+| Version          | Supported |
+| ---------------- | --------- |
+| `1.0.x` (`main`) | ✅        |
+| older            | ❌        |

@@ -4,14 +4,14 @@
 
 ## Read this first — `.docs/` is the Single Source of Truth
 
-| Doc | Governs |
-|---|---|
-| [`.docs/1_PRD.md`](../docs/1_PRD.md) | scope, personas, privacy guarantees (G1–G5) |
-| [`.docs/2_ARCHITECTURE.md`](../docs/2_ARCHITECTURE.md) | structure, performance budgets, storage schema, ADRs |
-| [`.docs/3_UX_FLOW.md`](../docs/3_UX_FLOW.md) | overlay & interaction contracts |
+| Doc                                                    | Governs                                                      |
+| ------------------------------------------------------ | ------------------------------------------------------------ |
+| [`.docs/1_PRD.md`](../docs/1_PRD.md)                   | scope, personas, privacy guarantees (G1–G5)                  |
+| [`.docs/2_ARCHITECTURE.md`](../docs/2_ARCHITECTURE.md) | structure, performance budgets, storage schema, ADRs         |
+| [`.docs/3_UX_FLOW.md`](../docs/3_UX_FLOW.md)           | overlay & interaction contracts                              |
 | [`.docs/4_DATA_MAPPING.md`](../docs/4_DATA_MAPPING.md) | layout tables, dictionaries, algorithms, golden test vectors |
-| [`.docs/5_AI_RULES.md`](../docs/5_AI_RULES.md) | binding coding rules (for AI agents **and** humans) |
-| [`.docs/6_TASKS.md`](../docs/6_TASKS.md) | the master implementation checklist |
+| [`.docs/5_AI_RULES.md`](../docs/5_AI_RULES.md)         | binding coding rules (for AI agents **and** humans)          |
+| [`.docs/6_TASKS.md`](../docs/6_TASKS.md)               | the master implementation checklist                          |
 
 If code and docs disagree, fix the docs first (in your PR), then code to the corrected spec.
 
@@ -20,7 +20,7 @@ If code and docs disagree, fix the docs first (in your PR), then code to the cor
 - Node ≥ 20
 - `npm ci`
 - Dev build (available from task 1.4): `npm run dev` → `chrome://extensions` → enable
-  *Developer mode* → **Load unpacked** → select `dist/`
+  _Developer mode_ → **Load unpacked** → select `dist/`
 
 ## How work is organized
 
@@ -38,7 +38,7 @@ If code and docs disagree, fix the docs first (in your PR), then code to the cor
    `npm run audit:privacy` (from task 1.9) must pass — it fails on `fetch`, `XMLHttpRequest`,
    `WebSocket`, `eval`, `innerHTML`, and remote imports in shipped code.
 3. **Golden vectors stay green.** The tests generated from
-  [`.docs/4_DATA_MAPPING.md` §6](../docs/4_DATA_MAPPING.md) are contract tests.
+   [`.docs/4_DATA_MAPPING.md` §6](../docs/4_DATA_MAPPING.md) are contract tests.
 4. **Performance budgets are tests**, not vibes ([`2_ARCHITECTURE.md` §6](../docs/2_ARCHITECTURE.md)).
 
 ## Testing

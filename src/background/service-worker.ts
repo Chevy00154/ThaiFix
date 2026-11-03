@@ -14,12 +14,7 @@
  */
 import { isMsg, msg, type Msg, type SiteTogglePayload } from '../shared/messages.ts';
 import { log, setLogDebugEnabled } from '../shared/log.ts';
-import {
-  loadSettings,
-  patchSettings,
-  saveSettings,
-  type Settings,
-} from '../shared/settings.ts';
+import { loadSettings, patchSettings, saveSettings, type Settings } from '../shared/settings.ts';
 
 /** Ephemeral settings cache; rebuilt from storage on every SW wake. */
 let cached: Settings | null = null;
@@ -81,7 +76,9 @@ async function route(m: Msg): Promise<unknown> {
         log.warn('SET_SITE_ENABLED rejected: malformed payload');
         return { ok: false };
       }
-      const next = await patchSettings({ siteOverrides: { ...(await getSettings()).siteOverrides, [p.host]: p.enabled } });
+      const next = await patchSettings({
+        siteOverrides: { ...(await getSettings()).siteOverrides, [p.host]: p.enabled },
+      });
       cached = next;
       await broadcastSettingsUpdated(next);
       return { ok: true };
