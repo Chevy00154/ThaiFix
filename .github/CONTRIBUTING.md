@@ -49,6 +49,16 @@ If code and docs disagree, fix the docs first (in your PR), then code to the cor
   risky changes) and describe what you saw in the PR.
 - All CI checks green before review.
 
+## Branch protection
+
+`main` is protected:
+
+- Direct pushes are rejected — all changes land through PRs (one task per PR, see above).
+- Required status checks: the **CI** workflow (`typecheck`, `lint`, `test`, `build`,
+  `audit:privacy`) must pass before merge.
+- Maintainers: enable these in *Settings → Branches → Branch protection rules* after the repo is
+  public (task 6.13). Until then, treat green CI as a merge precondition in review.
+
 ## Security & privacy reports
 
 See [`SECURITY.md`](SECURITY.md) — never open a public issue for those. In ordinary bug reports,

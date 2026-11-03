@@ -1,0 +1,56 @@
+# ThaiFix CI — task 1.10 (.docs/6_TASKS.md), pipeline per 2_ARCHITECTURE.md §9.
+#
+# Gates: typecheck → lint (eslint + prettier) → unit tests → build (with
+# dist/ self-verification) → privacy audit → build artifact.
+# Integration specs (chromium) are appended in Phase 4 (task 4.10) once the
+# overlay exists; the job layout below leaves room for them as a separate job.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint (ESLint privacy bans + Prettier)
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build (includes dist/ self-verification)
+        run: npm run build
+
+      - name: Privacy audit (dist scan + manifest invariants)
+        run: npm run audit:privacy
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ github.sha }}
+          path: dist/
+          retention-days: 14
+          if-no-files-found: error
