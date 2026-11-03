@@ -22,17 +22,17 @@
 **Exit criteria:** `chrome://extensions` loads `dist/` with no manifest warnings; popup opens;
 `npm test` (1 trivial smoke test) + `npm run lint` + `npm run audit:privacy` all pass in CI.
 
-- [ ] **1.1** Initialize repo hygiene: `package.json` (devDeps only: typescript, esbuild, vitest, eslint, prettier), `tsconfig.json` (`strict`, ES2022, bundler resolution), `.gitignore` (`dist/`, `node_modules/`, `releases/`), `npm install` lockfile committed. *(ARCH §2, §9)*
-- [ ] **1.2** Author `manifest.json` exactly per ARCH §3 (permissions `storage` only, `host_permissions`, SW `type: module`, content script `document_idle` + `all_frames`, commands `Alt+Shift+K` / `Alt+Shift+T`, CSP). Validate with a manifest schema check.
-- [ ] **1.3** Create the directory tree from ARCH §5 (empty `src/**` folders with `.gitkeep` or placeholder modules that compile), plus `LICENSE` (MIT), `.github/` scaffolding (CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, issue templates).
-- [ ] **1.4** Build pipeline: `esbuild.config.mjs` producing `dist/` (content bundle, SW, popup, options, static data copy); `npm run dev` watch mode; verify `dist/` loads unpacked in Chrome with zero console errors.
-- [ ] **1.5** `src/shared/settings.ts` — `Settings` type + defaults + `migrate()` per ARCH §7 storage schema; `src/shared/types.ts` (`Issue`, `Suggestion`, `FieldKind`, `SiteState`); `src/shared/messages.ts` typed envelope per ARCH §4.2; `src/shared/log.ts` (`tfx:` sink, debug-gated — no text values, Rule 3).
-- [ ] **1.6** Service worker skeleton (`src/background/service-worker.ts`): `onInstalled` → write default settings; `GET_SETTINGS` / `SETTINGS_UPDATED` / `SET_SITE_ENABLED` / `commands.onCommand` handlers with `lastError` guards. No text ever touches this file (add a comment contract).
-- [ ] **1.7** Content-script skeleton (`src/content/content-main.ts`): init try/catch fail-soft wrapper, `focusin`/`focusout` delegation logging field kind to console (debug-gated, no values). Verify it attaches on `test/fixtures/plain-forms.html`.
-- [ ] **1.8** Popup & options skeletons: `popup.html/ts/css` (static layout, reads settings via `GET_SETTINGS`, master toggle writes `SET_SITE_ENABLED`), `options.html/ts/css` (empty sections placeholder). Thai-first UI strings via `_locales/th|en/messages.json`.
-- [ ] **1.9** Quality gates: ESLint config with Rule 2/3 bans (`no-restricted-syntax`: fetch, XMLHttpRequest, WebSocket, eval, innerHTML, remote import) + import-boundary rule (`src/engine/**` may not import content/background/chrome); Prettier; `scripts/privacy-audit.mjs` dist scanner; wire `npm run lint` + `npm run audit:privacy`.
-- [ ] **1.10** CI: `.github/workflows/ci.yml` — typecheck → lint → unit → audit → build artifact on PR; branch protection note in CONTRIBUTING.
-- [ ] **1.11** Smoke test: Vitest setup + one test per entry module (imports resolve, pure functions callable). Paste green output as Phase 1 exit proof.
+- [x] **1.1** Initialize repo hygiene: `package.json` (devDeps only: typescript, esbuild, vitest, eslint, prettier), `tsconfig.json` (`strict`, ES2022, bundler resolution), `.gitignore` (`dist/`, `node_modules/`, `releases/`), `npm install` lockfile committed. *(ARCH §2, §9)*
+- [x] **1.2** Author `manifest.json` exactly per ARCH §3 (permissions `storage` only, `host_permissions`, SW `type: module`, content script `document_idle` + `all_frames`, commands `Alt+Shift+K` / `Alt+Shift+T`, CSP). Validate with a manifest schema check.
+- [x] **1.3** Create the directory tree from ARCH §5 (empty `src/**` folders with `.gitkeep` or placeholder modules that compile), plus `LICENSE` (MIT), `.github/` scaffolding (CONTRIBUTING, CODE_OF_CONDUCT, SECURITY, issue templates).
+- [x] **1.4** Build pipeline: `esbuild.config.mjs` producing `dist/` (content bundle, SW, popup, options, static data copy); `npm run dev` watch mode; verify `dist/` loads unpacked in Chrome with zero console errors.
+- [x] **1.5** `src/shared/settings.ts` — `Settings` type + defaults + `migrate()` per ARCH §7 storage schema; `src/shared/types.ts` (`Issue`, `Suggestion`, `FieldKind`, `SiteState`); `src/shared/messages.ts` typed envelope per ARCH §4.2; `src/shared/log.ts` (`tfx:` sink, debug-gated — no text values, Rule 3).
+- [x] **1.6** Service worker skeleton (`src/background/service-worker.ts`): `onInstalled` → write default settings; `GET_SETTINGS` / `SETTINGS_UPDATED` / `SET_SITE_ENABLED` / `commands.onCommand` handlers with `lastError` guards. No text ever touches this file (add a comment contract).
+- [x] **1.7** Content-script skeleton (`src/content/content-main.ts`): init try/catch fail-soft wrapper, `focusin`/`focusout` delegation logging field kind to console (debug-gated, no values). Verify it attaches on `test/fixtures/plain-forms.html`.
+- [x] **1.8** Popup & options skeletons: `popup.html/ts/css` (static layout, reads settings via `GET_SETTINGS`, master toggle writes `SET_SITE_ENABLED`), `options.html/ts/css` (empty sections placeholder). Thai-first UI strings via `_locales/th|en/messages.json`.
+- [x] **1.9** Quality gates: ESLint config with Rule 2/3 bans (`no-restricted-syntax`: fetch, XMLHttpRequest, WebSocket, eval, innerHTML, remote import) + import-boundary rule (`src/engine/**` may not import content/background/chrome); Prettier; `scripts/privacy-audit.mjs` dist scanner; wire `npm run lint` + `npm run audit:privacy`.
+- [x] **1.10** CI: `.github/workflows/ci.yml` — typecheck → lint → unit → audit → build artifact on PR; branch protection note in CONTRIBUTING.
+- [x] **1.11** Smoke test: Vitest setup + one test per entry module (imports resolve, pure functions callable). Paste green output as Phase 1 exit proof.
 
 ---
 
