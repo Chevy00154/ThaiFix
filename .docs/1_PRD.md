@@ -48,7 +48,7 @@ pronounceable-looking gibberish:
 
 | User intends | With Thai IME OFF, they type | Output on screen |
 |---|---|---|
-| สวัสดี | `l;yflu` | `l;yflu` |
+| สวัสดี | `l;ylfu` | `l;ylfu` |
 | แก้ว | `cdh;` | `cdh;` |
 | ภาษาไทย | `4hk;Wmp` (โดยประมาณ) | `4hk;Wmp` |
 
@@ -147,7 +147,7 @@ feature, not an implementation detail (see §7).
 
 ### F1. Auto Keyboard Layout Converter (Flagship, P0)
 - Detects text typed with the **wrong active layout** (Thai intended on EN layout, and English intended on TH layout) inside any supported field.
-- Conversion is a **pure client-side character remap** (see `4_DATA_MAPPING.md` §2): `cdh;` → `แก้ว`, and the reverse direction `สวัสดี` → `l;yflu`.
+- Conversion is a **pure client-side character remap** (see `4_DATA_MAPPING.md` §2): `cdh;` → `แก้ว`, and the reverse direction `สวัสดี` → `l;ylfu`.
 - Supports **Kedmanee** (TIS 820-2531/2538) and **Pattachote** layouts; user-selectable, Kedmanee default.
 - Conversion confidence heuristic: a candidate run is only flagged if converting it yields **at least one dictionary-valid Thai word** (or a valid English word in reverse mode) and the original is dictionary-invalid. Configurable: Off / Suggest only / Auto-convert on hotkey. *(No silent auto-rewrite in v1.)*
 - Manual trigger: select text (or place caret) → hotkey (default `Alt+Shift+K`) converts the targeted run; suggestion card offers 1-click fix as well.

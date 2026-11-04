@@ -29,9 +29,12 @@ Everything here is implementable with **zero dependencies** (Rule 2, `5_AI_RULES
 ### 2.0 Model
 
 - Physical key = US QWERTY position. A layout maps each key to `{unshifted, shifted}` Thai chars.
-- Both directions are **1:1 per character**: every ASCII code unit maps to exactly one Thai char,
-  and every Thai char maps back to exactly one (key, shift) pair. No char-level ambiguity exists
-  in either table — ambiguity lives only in *whether* to convert (see §2.3).
+- Both directions are **1:1 per character** with two documented Pattachote
+  exceptions: `ั` occupies base **G** *and* Shift+**B**, and `_` occupies
+  backtick *and* Shift+**7**. Reverse maps resolve these by **base-layer
+  precedence** (`ั`→G, `_`→backtick); forward maps are unaffected since the
+  converter works from produced characters. Ambiguity otherwise lives only in
+  *whether* to convert (see §2.3).
 - Runtime representation (hand-written TS constants, not JSON, for zero-parse startup — the JSON
   files in `src/data/` exist only for the golden-test generator to consume):
 
@@ -178,7 +181,7 @@ Examples (must pass as golden tests, §6):
 | Input (produced) | Active layout should have been | Output | Direction |
 |---|---|---|---|
 | `cdh;` | Thai | `แก้ว` | qwerty→thai |
-| `l;yflu` | Thai | `สวัสดี` | qwerty→thai |
+| `l;ylfu` | Thai | `สวัสดี` | qwerty→thai |
 | `แก้ว` typed with Thai IME while writing English | — | `cdh;` | thai→qwerty |
 
 > **Doc note (correction of the project brief):** the brief's example `gf; → แก้ว` is not
@@ -409,7 +412,7 @@ confidence 0.6 are **not shown** (silence beats noise — UX Principle 1).
 Every implementation change must keep these green. Files generated from this doc via
 `scripts/gen-layout-tests.mjs`.
 
-**L1 — Kedmanee round-trip (all 46 mappable keys × both states):**
+**L1 — Kedmanee round-trip (every mappable key × both state — 47 base + 46 shift):**
 for each `ascii → thai` pair in §2.1, `convert(thai→qwerty)` of the Thai char returns the exact
 ASCII key char (with shift flag), and vice versa.
 
@@ -418,7 +421,7 @@ ASCII key char (with shift flag), and vice versa.
 | Produced (wrong) | Expected (fixed) |
 |---|---|
 | `cdh;` | `แก้ว` |
-| `l;yflu` | `สวัสดี` |
+| `l;ylfu` | `สวัสดี` |
 | `vfu` | `อดี` (partial-word case: expect low confidence, alternate surface) |
 | `8iy[;o` | `คัีราว`→reject (invalid Thai; detector must NOT flag) |
 | `g;gdk` | `เวเกน`→reject unless dictionary-valid (validator gate demo) |
@@ -432,7 +435,8 @@ ASCII key char (with shift flag), and vice versa.
 > documents the known limitation: users who shift-typed Thai don't get conversion for those
 > chars in v1.0 (heuristic `score` gate prevents wrong output).
 
-**L3 — Pattachote round-trip** (same protocol as L1 against §2.2).
+**L3 — Pattachote round-trip** (same protocol as L1 against §2.2 — 46 base + 47 shift; reverse map
+holds 91 unique chars due to the two dual-position chars documented in §2.0).
 
 **L4 — Segmenter:**
 
