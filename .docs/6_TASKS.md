@@ -49,10 +49,10 @@ in a textarea and pressing `Alt+Shift+K` replaces it with `แก้ว` via the
 - [ ] **2.4** Dictionary validation stub for converter scoring: minimal `Map` built from a tiny fixture wordlist (real dict arrives Phase 3) + `score-as-Thai-words()` helper with clean interface so Phase 3 can swap the implementation without touching converter code.
 - [ ] **2.5** `test/unit/layout.kedmanee.test.ts` + `layout.pattachote.test.ts` — golden word vectors DATA §6 L2 incl. the `W`-shift limitation vector and the reject cases (`8iy[;o`, `g;gdk`). Document expected `null` returns.
 - [ ] **2.6** Layout data verification sign-off: diff Pattachote table against the official TIS publication (DATA §2.2 note); record result in PR changelog. *(Human task; agent prepares a diff script if asked.)*
-- [ ] **2.7** `src/content/replacement.ts` — Replacement Contract per UX §7: native setter + `InputEvent` for controls; `execCommand('insertText')` for contenteditable; extract→modify→re-extract validation; `test/unit/replacement.undo.test.ts` (undo restores original on fixtures).
-- [ ] **2.8** Wire `commands.convert-selection` (`Alt+Shift+K`): SW relays `COMMAND_CONVERT_SELECTION` to active tab; content script determines target run (selection → caret word → whole field fallback) and applies conversion via `replacement.ts`. Verify on `plain-forms.html` incl. `Ctrl+Z` behavior.
-- [ ] **2.9** Layout quick-path detector skeleton in content pipeline: on `input`, find ASCII runs ≥ 3 chars, call converter, stage `Issue{type:'layout'}` in a `SuggestionStore` (no UI yet — expose counts via debug log only). IME `isComposing` guard active (UX §2).
-- [ ] **2.10** Perf test: conversion of 2,000-char field p95 ≤ 150 ms; single-run convert ≤ 50 ms (ARCH §6.1). Add Vitest perf assertions with soft-warn thresholds.
+- [x] **2.7** `src/content/replacement.ts` — Replacement Contract per UX §7: native setter + `InputEvent` for controls; `execCommand('insertText')` for contenteditable; extract→modify→re-extract validation; `test/unit/replacement.undo.test.ts` (undo restores original on fixtures).
+- [x] **2.8** Wire `commands.convert-selection` (`Alt+Shift+K`): SW relays `COMMAND_CONVERT_SELECTION` to active tab; content script determines target run (selection → caret word → whole field fallback) and applies conversion via `replacement.ts`. Verify on `plain-forms.html` incl. `Ctrl+Z` behavior.
+- [x] **2.9** Layout quick-path detector skeleton in content pipeline: on `input`, find ASCII runs ≥ 3 chars, call converter, stage `Issue{type:'layout'}` in a `SuggestionStore` (no UI yet — expose counts via debug log only). IME `isComposing` guard active (UX §2).
+- [x] **2.10** Perf test: conversion of 2,000-char field p95 ≤ 150 ms; single-run convert ≤ 50 ms (ARCH §6.1). Add Vitest perf assertions with soft-warn thresholds.
 
 ---
 
