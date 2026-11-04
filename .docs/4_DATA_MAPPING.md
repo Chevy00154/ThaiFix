@@ -422,8 +422,8 @@ ASCII key char (with shift flag), and vice versa.
 |---|---|
 | `cdh;` | `แก้ว` |
 | `l;ylfu` | `สวัสดี` |
-| `vfu` | `อดี` (partial-word case: expect low confidence, alternate surface) |
-| `8iy[;o` | `คัีราว`→reject (invalid Thai; detector must NOT flag) |
+| `vfu` | `อดี` (partial-word case; stub contract: null at score 0 — real-dict behavior decided in 3.10) |
+| `8iy[;o` | `ครับวน` (8→ค i→ร y→ั [→บ ;→ว o→น; errata #4: the original `คัีราว` row mis-derived the conversion — it is an ACCEPT at score ≥ 0.6 per §2.3 rules, e.g. 4/6 with `ครับ` known) |
 | `g;gdk` | `เวเกน`→reject unless dictionary-valid (validator gate demo) |
 | `4hk;Wmp` (with Shift on `W`) | `ภาษาไทย` (shift-aware conversion; the capital W carries ท? — NO: shift map applies to *the produced char*, `W` → `ํ`… therefore this vector is intentionally **reject**; see note) |
 

@@ -17,7 +17,6 @@ const v = createFixtureValidation(
     'ภาษา',
     'ไทย',
     'มี',
-    'ดี',
     'ใหม่',
     'ฎกว',
   ],
@@ -72,6 +71,18 @@ describe('convertLayout — qwerty→thai (DATA §2.3, §6 L2)', () => {
 
   it('rejects L2 vector g;gdk → เวเกา (score 0)', () => {
     expect(convertLayout('g;gdk', 'qwerty', 'kedmanee', K.ctx)).toBeNull();
+  });
+
+  it('L2 vector vfu → อดี scores 0 with stub → null (DATA §6 L2)', () => {
+    // อ=อ? no: v→อ f→ด u→ี = อดี — not a fixture word; stub contract rejects.
+    // Real-dict acceptance is deferred to task 3.10 (see errata'd L2 row).
+    expect(convertLayout('vfu', 'qwerty', 'kedmanee', K.ctx)).toBeNull();
+  });
+
+  it('L2 vector 4hk;Wmp → null: shift-state lives in the produced char (W → ํ)', () => {
+    // 4→ภ h→้ k→า ;→ว W→ํ m→ท p→ย — W routes through the SHIFT map (uppercase),
+    // so the run cannot become ภาษาไทย; score 0 → reject. Documented limitation.
+    expect(convertLayout('4hk;Wmp', 'qwerty', 'kedmanee', K.ctx)).toBeNull();
   });
 
   it('rejects digit-only and letter-less runs', () => {

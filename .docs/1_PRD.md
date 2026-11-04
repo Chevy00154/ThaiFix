@@ -53,7 +53,7 @@ pronounceable-looking gibberish:
 | ภาษาไทย | `4hk;Wmp` (โดยประมาณ) | `4hk;Wmp` |
 
 The reverse also happens: Thai IME left **ON** while typing English → `l;ylfu`-style accidents
-inverted, e.g. intending `hello` yields `้ำ้นไ้น`.
+inverted, e.g. intending `hello` yields `้ำสสน`.
 
 **Why it hurts:** the gibberish is *character-perfect garbage* — no dictionary contains it, and
 spell checkers flag the whole sentence. Fixing it manually means retyping with the correct layout,
