@@ -24,6 +24,7 @@ import {
   PATTACHOTE_TO_THAI,
 } from './pattachote.ts';
 import type { LayoutValidation } from './validation.ts';
+import type { Issue } from '../../shared/types.ts';
 
 export type LayoutId = 'kedmanee' | 'pattachote';
 export type ConvertFrom = 'qwerty' | 'thai';
@@ -233,4 +234,30 @@ export function convertLayout(
   }
 
   return accepted.length > 0 ? { runs: accepted } : null;
+}
+
+/**
+ * Quick-path pipeline (DATA §4.3, task 2.9): convert the whole field text,
+ * keep only runs of ≥ 3 produced characters (quick-path threshold — shorter
+ * runs stay convertible via the hotkey path, task 2.8), and stage them as
+ * layout Issues. Pure — the field monitor calls this on non-composing input.
+ */
+export function quickPathIssues(
+  text: string,
+  layout: LayoutId,
+  ctx: { validation: LayoutValidation },
+): Issue[] {
+  const outcome = convertLayout(text, 'qwerty', layout, ctx);
+  if (outcome === null) return [];
+  return outcome.runs
+    .filter((r) => r.original.length >= 3)
+    .map((r) => ({
+      id: `layout:${r.start}:${r.end}:${r.original}`,
+      type: 'layout' as const,
+      range: { start: r.start, end: r.end },
+      original: r.original,
+      primary: { text: r.converted },
+      alternates: [],
+      confidence: r.score,
+    }));
 }
