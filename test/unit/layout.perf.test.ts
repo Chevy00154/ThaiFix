@@ -55,8 +55,7 @@ function measure(fn: () => void, iters: number, warmup: number): number[] {
 }
 
 const warn = (msg: string): void => {
-  // eslint-disable-next-line no-console -- perf soft-warn channel (§6.4)
-  console.warn(msg);
+  console.warn(msg); // perf soft-warn channel (§6.4) — no-console doesn't apply to tests
 };
 
 describe('perf budgets (ARCH §6.1) — warn at budget, fail at regression ceiling', () => {

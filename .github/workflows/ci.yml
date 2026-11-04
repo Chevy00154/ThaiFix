@@ -41,6 +41,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Dictionary determinism (regenerate vs committed)
+        run: npm run check:dict
+
       - name: Build (includes dist/ self-verification)
         run: npm run build
 
