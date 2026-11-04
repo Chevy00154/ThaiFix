@@ -1,0 +1,242 @@
+{
+  "layout": "pattachote",
+  "verified": false,
+  "source": "UNVERIFIED DRAFT — pre-filled from Windows KBD tables; correct every cell against TIS 820-2538, then set \"verified\": true",
+  "rows": [
+    {
+      "key": "'",
+      "base": "ข",
+      "shift": "ฑ"
+    },
+    {
+      "key": ",",
+      "base": "ะ",
+      "shift": "ฟ"
+    },
+    {
+      "key": "-",
+      "base": "๑",
+      "shift": "-"
+    },
+    {
+      "key": ".",
+      "base": "จ",
+      "shift": "ฉ"
+    },
+    {
+      "key": "/",
+      "base": "พ",
+      "shift": "ฬ"
+    },
+    {
+      "key": "0",
+      "base": "๐",
+      "shift": ")"
+    },
+    {
+      "key": "1",
+      "base": "=",
+      "shift": "+"
+    },
+    {
+      "key": "2",
+      "base": "๒",
+      "shift": "\""
+    },
+    {
+      "key": "3",
+      "base": "๓",
+      "shift": "/"
+    },
+    {
+      "key": "4",
+      "base": "๔",
+      "shift": ","
+    },
+    {
+      "key": "5",
+      "base": "๕",
+      "shift": "?"
+    },
+    {
+      "key": "6",
+      "base": "ู",
+      "shift": "ุ"
+    },
+    {
+      "key": "7",
+      "base": "๗",
+      "shift": "_"
+    },
+    {
+      "key": "8",
+      "base": "๘",
+      "shift": "."
+    },
+    {
+      "key": "9",
+      "base": "๙",
+      "shift": "("
+    },
+    {
+      "key": ";",
+      "base": "ไ",
+      "shift": "ฆ"
+    },
+    {
+      "key": "=",
+      "base": "๖",
+      "shift": "%"
+    },
+    {
+      "key": "[",
+      "base": "ใ",
+      "shift": "ฯ"
+    },
+    {
+      "key": "\\",
+      "base": "",
+      "shift": "ํ"
+    },
+    {
+      "key": "]",
+      "base": "ฌ",
+      "shift": "ฦ"
+    },
+    {
+      "key": "`",
+      "base": "_",
+      "shift": "฿"
+    },
+    {
+      "key": "a",
+      "base": "้",
+      "shift": "๋"
+    },
+    {
+      "key": "b",
+      "base": "ิ",
+      "shift": "ั"
+    },
+    {
+      "key": "c",
+      "base": "ล",
+      "shift": "ฐ"
+    },
+    {
+      "key": "d",
+      "base": "ง",
+      "shift": "ำ"
+    },
+    {
+      "key": "e",
+      "base": "ย",
+      "shift": "ๆ"
+    },
+    {
+      "key": "f",
+      "base": "ก",
+      "shift": "ณ"
+    },
+    {
+      "key": "g",
+      "base": "ั",
+      "shift": "์"
+    },
+    {
+      "key": "h",
+      "base": "ี",
+      "shift": "ื"
+    },
+    {
+      "key": "i",
+      "base": "ม",
+      "shift": "ซ"
+    },
+    {
+      "key": "j",
+      "base": "า",
+      "shift": "ผ"
+    },
+    {
+      "key": "k",
+      "base": "น",
+      "shift": "ช"
+    },
+    {
+      "key": "l",
+      "base": "เ",
+      "shift": "โ"
+    },
+    {
+      "key": "m",
+      "base": "ส",
+      "shift": "ฮ"
+    },
+    {
+      "key": "n",
+      "base": "ค",
+      "shift": "ศ"
+    },
+    {
+      "key": "o",
+      "base": "ว",
+      "shift": "ถ"
+    },
+    {
+      "key": "p",
+      "base": "แ",
+      "shift": "ฒ"
+    },
+    {
+      "key": "q",
+      "base": "็",
+      "shift": "๊"
+    },
+    {
+      "key": "r",
+      "base": "อ",
+      "shift": "ญ"
+    },
+    {
+      "key": "s",
+      "base": "ท",
+      "shift": "ธ"
+    },
+    {
+      "key": "t",
+      "base": "ร",
+      "shift": "ษ"
+    },
+    {
+      "key": "u",
+      "base": "ด",
+      "shift": "ฝ"
+    },
+    {
+      "key": "v",
+      "base": "ห",
+      "shift": "ภ"
+    },
+    {
+      "key": "w",
+      "base": "ต",
+      "shift": "ฤ"
+    },
+    {
+      "key": "x",
+      "base": "ป",
+      "shift": "ฏ"
+    },
+    {
+      "key": "y",
+      "base": "่",
+      "shift": "ึ"
+    },
+    {
+      "key": "z",
+      "base": "บ",
+      "shift": "ฎ"
+    }
+  ]
+}
