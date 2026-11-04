@@ -13,6 +13,7 @@
     "test": "vitest run --passWithNoTests",
     "dev": "node esbuild.config.mjs --watch",
     "build": "node esbuild.config.mjs",
+    "gen:layout-tests": "node scripts/gen-layout-tests.mjs",
     "lint": "eslint . && prettier --check .",
     "lint:fix": "eslint . --fix && prettier --write .",
     "audit:privacy": "node scripts/privacy-audit.mjs"
