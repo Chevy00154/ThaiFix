@@ -16,6 +16,7 @@
  * until that wiring exists.
  */
 import { DICT_TH_JSON } from '../../data/dict_th.generated.ts';
+import { DICT_EN_JSON } from '../../data/dict_en_10k.generated.ts';
 
 export interface DictData {
   /** word (§3.5-normalized) → raw Common Crawl count (Phupha; f=1 fallback). */
@@ -42,4 +43,30 @@ export function loadDict(): DictData {
   }
   cached = { map, count: parsed.count, version: parsed.version };
   return cached;
+}
+
+// ── English suppressor list (task 3.3, DATA §3.2) ──────────────────────────
+
+export interface EnDictData {
+  set: Set<string>; // lowercase words — lookups lowercase before probing
+  count: number;
+  version: string;
+}
+
+let cachedEn: EnDictData | null = null;
+
+/** Parse-once English suppressor access. Words are stored lowercase. */
+export function loadEnDict(): EnDictData {
+  if (cachedEn !== null) return cachedEn;
+  const parsed = JSON.parse(DICT_EN_JSON) as {
+    version: string;
+    count: number;
+    words: string[];
+  };
+  const set = new Set<string>(parsed.words.map((w) => w.toLowerCase()));
+  if (set.size !== parsed.count) {
+    throw new Error(`tfx: en dict count mismatch (${set.size} != ${parsed.count})`);
+  }
+  cachedEn = { set, count: parsed.count, version: parsed.version };
+  return cachedEn;
 }

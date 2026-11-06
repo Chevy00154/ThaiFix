@@ -6,7 +6,9 @@ coverage/
 releases/
 package-lock.json
 
-# Generated, byte-deterministic data (guarded by npm run check:dict) — must
+# Generated, byte-deterministic data (guarded by npm run check:dict[-en]) — must
 # stay minified; prettier pretty-printing would break both size and bytes
 src/data/dict_th.json
 src/data/dict_th.generated.ts
+src/data/dict_en_10k.json
+src/data/dict_en_10k.generated.ts
