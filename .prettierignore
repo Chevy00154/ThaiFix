@@ -12,3 +12,5 @@ src/data/dict_th.json
 src/data/dict_th.generated.ts
 src/data/dict_en_10k.json
 src/data/dict_en_10k.generated.ts
+src/data/typos.json
+src/data/typos.generated.ts

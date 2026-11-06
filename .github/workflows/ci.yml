@@ -42,7 +42,7 @@ jobs:
         run: npm test
 
       - name: Dictionary determinism (regenerate vs committed)
-        run: npm run check:dict && npm run check:dict-en
+        run: npm run check:dict && npm run check:dict-en && npm run check:typos
 
       - name: Build (includes dist/ self-verification)
         run: npm run build

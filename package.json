@@ -18,6 +18,8 @@
     "check:dict": "node scripts/build-dict.mjs --check",
     "build:dict-en": "node scripts/build-dict-en.mjs",
     "check:dict-en": "node scripts/build-dict-en.mjs --check",
+    "build:typos": "node scripts/build-typos.mjs",
+    "check:typos": "node scripts/build-typos.mjs --check",
     "verify:tis": "node scripts/diff-pattachote-tis.mjs",
     "lint": "eslint . && prettier --check .",
     "lint:fix": "eslint . --fix && prettier --write .",

@@ -17,6 +17,7 @@
  */
 import { DICT_TH_JSON } from '../../data/dict_th.generated.ts';
 import { DICT_EN_JSON } from '../../data/dict_en_10k.generated.ts';
+import { TYPOS_JSON } from '../../data/typos.generated.ts';
 
 export interface DictData {
   /** word (§3.5-normalized) → raw Common Crawl count (Phupha; f=1 fallback). */
@@ -69,4 +70,22 @@ export function loadEnDict(): EnDictData {
   }
   cachedEn = { set, count: parsed.count, version: parsed.version };
   return cachedEn;
+}
+
+let cachedTypos: Map<string, string> | null = null;
+
+/** Parse-once typos map (wrong → right), DATA §3.3. */
+export function loadTypos(): Map<string, string> {
+  if (cachedTypos !== null) return cachedTypos;
+  const parsed = JSON.parse(TYPOS_JSON) as {
+    count: number;
+    entries: { wrong: string; right: string }[];
+  };
+  const map = new Map<string, string>();
+  for (const e of parsed.entries) map.set(e.wrong, e.right);
+  if (map.size !== parsed.count) {
+    throw new Error(`tfx: typos count mismatch (${map.size} != ${parsed.count})`);
+  }
+  cachedTypos = map;
+  return map;
 }
