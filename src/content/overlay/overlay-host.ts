@@ -35,6 +35,61 @@ const HOST_ATTR = 'data-tfx-overlay';
 
 let current: OverlayHost | null = null;
 
+// ── Theme plumbing (task 4.2, UX §8) ────────────────────────────────────────
+// 'auto' follows prefers-color-scheme via a live matchMedia listener; manual
+// 'light'/'dark' overrides win and drop the listener. detach() always cleans
+// up (SPA teardown / tests).
+
+let themeMode: OverlayTheme = 'auto';
+let mql: MediaQueryList | null = null;
+let mqlListener: ((e: MediaQueryListEvent) => void) | null = null;
+
+function prefersDark(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches
+  );
+}
+
+function applyThemeNow(host: HTMLElement, mode: OverlayTheme): void {
+  const resolved = mode === 'auto' ? (prefersDark() ? 'dark' : 'light') : mode;
+  host.dataset.theme = resolved;
+}
+
+function attachAutoListener(host: HTMLElement): void {
+  if (
+    mqlListener !== null ||
+    typeof window === 'undefined' ||
+    typeof window.matchMedia !== 'function'
+  ) {
+    return;
+  }
+  mql = window.matchMedia('(prefers-color-scheme: dark)');
+  mqlListener = (e: MediaQueryListEvent): void => {
+    if (themeMode === 'auto') host.dataset.theme = e.matches ? 'dark' : 'light';
+  };
+  // Older Chromium accepts addListener; addEventListener exists since 89 (our floor is 110).
+  mql.addEventListener('change', mqlListener);
+}
+
+function teardownTheme(): void {
+  if (mql !== null && mqlListener !== null) mql.removeEventListener('change', mqlListener);
+  mql = null;
+  mqlListener = null;
+}
+
+function applyTheme(host: HTMLElement, mode: OverlayTheme): void {
+  themeMode = mode;
+  if (mode === 'auto') {
+    attachAutoListener(host);
+    applyThemeNow(host, 'auto');
+  } else {
+    teardownTheme();
+    applyThemeNow(host, mode);
+  }
+}
+
 /** Create-or-return the frame's single overlay host; null without a DOM. */
 export function ensureOverlay(): OverlayHost | null {
   if (typeof document === 'undefined' || typeof document.createElement !== 'function') return null;
@@ -63,20 +118,19 @@ export function ensureOverlay(): OverlayHost | null {
   if (host.parentElement !== document.documentElement) {
     document.documentElement.appendChild(host);
   }
-  host.dataset.theme = 'auto';
 
   current = {
     host,
     mirrorLayer,
     cardLayer,
-    setTheme(mode: OverlayTheme): void {
-      host.dataset.theme = mode; // 4.2 adds the matchMedia auto listener
-    },
+    setTheme: (mode) => applyTheme(host, mode),
     detach(): void {
+      teardownTheme();
       host.remove();
       current = null;
     },
   };
+  applyTheme(host, 'auto'); // default (UX §8): follow the OS until overridden
   return current;
 }
 
