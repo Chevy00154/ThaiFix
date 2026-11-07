@@ -94,6 +94,24 @@ function buildThaiNeighbors(): Map<string, string[]> {
 const THAI_NEIGHBORS = buildThaiNeighbors();
 const THAI_NEIGHBOR_DEFAULT: string[] = [];
 
+/** Substitution candidate order per distinct char — static, cached once. */
+const SUB_ORDER = new Map<string, string[]>();
+function subOrderFor(ch: string): string[] {
+  let list = SUB_ORDER.get(ch);
+  if (list === undefined) {
+    list = [];
+    const nbrs = THAI_NEIGHBORS.get(ch) ?? THAI_NEIGHBOR_DEFAULT;
+    for (const n of nbrs) {
+      if (SUB_ALPHABET.includes(n) && n !== ch && !list.includes(n)) list.push(n);
+    }
+    for (const c of SUB_ALPHABET) {
+      if (c !== ch && !list.includes(c)) list.push(c);
+    }
+    SUB_ORDER.set(ch, list);
+  }
+  return list;
+}
+
 const sigmoid = (x: number): number => 1 / (1 + Math.exp(-x));
 
 export function createSpellChecker(deps: SpellDeps): SpellChecker {
@@ -141,7 +159,7 @@ export function createSpellChecker(deps: SpellDeps): SpellChecker {
   }
 
   const EDITS2_MAX_TOKEN_LEN = 9; // longer tokens rely on L1 + L3 (maxDist 3)
-  const EDITS2_OPS_BUDGET = 30_000; // emergency brake on pathological tokens
+  const EDITS2_OPS_BUDGET = 12_000; // emergency brake on pathological tokens
 
   const knownFreq = (s: string): number | null => {
     const n = normalizeThaiWord(s);
@@ -162,17 +180,9 @@ export function createSpellChecker(deps: SpellDeps): SpellChecker {
       const ch = t.charAt(i);
       // deletion
       yield { s: t.slice(0, i) + t.slice(i + 1), weight: 1.0 };
-      // substitution — keyboard-adjacent candidates first (§5.2)
-      const nbrs = THAI_NEIGHBORS.get(ch) ?? THAI_NEIGHBOR_DEFAULT;
-      const alpha: string[] = [];
-      for (const n of nbrs) {
-        if (SUB_ALPHABET.includes(n) && n !== ch && !alpha.includes(n)) alpha.push(n);
-      }
-      for (const c of SUB_ALPHABET) {
-        if (c !== ch && !alpha.includes(c)) alpha.push(c);
-      }
-      for (const c of alpha) {
-        yield { s: t.slice(0, i) + c + t.slice(i + 1), weight: 0.8 };
+      // substitution — keyboard-adjacent candidates first (§5.2, cached order)
+      for (const c of subOrderFor(ch)) {
+        if (c !== ch) yield { s: t.slice(0, i) + c + t.slice(i + 1), weight: 0.8 };
       }
       // transposition
       if (i + 1 < t.length) {

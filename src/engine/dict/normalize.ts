@@ -8,7 +8,17 @@
  *    ํา back to ำ before rendering (single helper there).
  * 3. Zero-width / BOM / directional marks stripped.
  */
+const ZERO_WIDTH = /[\u200B\u200C\uFEFF\u200E\u200F]/;
+const ZWJ = /\u200D/;
+
 export function normalizeThaiWord(word: string): string {
+  // Fast path: hot loops (spell edits, DP candidates) call this per candidate.
+  // Candidates built from NFC input + Thai-alphabet chars are NFC by
+  // construction; the only length-changing rule is sara am decomposition, and
+  // only ำ-containing strings can carry zero-width junk worth stripping.
+  if (!word.includes('\u0E33') && !ZERO_WIDTH.test(word) && !ZWJ.test(word)) {
+    return word;
+  }
   return word
     .normalize('NFC')
     .replace(/\u0E33/g, '\u0E4D\u0E32')
