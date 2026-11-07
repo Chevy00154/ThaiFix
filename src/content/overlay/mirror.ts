@@ -125,6 +125,21 @@ function render(overlay: OverlayHost, binding: GhostBinding): void {
       el.className = 'tfx-squiggle';
       el.dataset.type = issue.type;
       el.dataset.idx = String(issues.indexOf(issue));
+      const issueRef = issue;
+      el.addEventListener('mouseenter', () => {
+        const b = bindings.get(field);
+        if (b?.handlers.onIssueHover !== undefined)
+          b.handlers.onIssueHover(issueRef, {
+            left: el.offsetLeft,
+            top: el.offsetTop,
+            right: el.offsetLeft + el.offsetWidth,
+            bottom: el.offsetTop + el.offsetHeight,
+          });
+      });
+      el.addEventListener('mouseleave', () => {
+        const b = bindings.get(field);
+        if (b?.handlers.onIssueHover !== undefined) b.handlers.onIssueHover(null, null);
+      });
       el.style.left = `${rect.left}px`;
       el.style.top = `${rect.bottom - 3}px`;
       el.style.width = `${rect.width}px`;
@@ -141,6 +156,11 @@ export interface MirrorHandlers {
   onIssueClick?(
     issue: Issue,
     rect: { left: number; top: number; right: number; bottom: number },
+  ): void;
+  /** Squiggle hover enter/leave (§4.6 dwell auto-open). null = left. */
+  onIssueHover?(
+    issue: Issue | null,
+    rect: { left: number; top: number; right: number; bottom: number } | null,
   ): void;
 }
 

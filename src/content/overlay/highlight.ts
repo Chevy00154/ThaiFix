@@ -14,6 +14,7 @@
  * re-renders from the stored issues. The observer detaches on clear.
  */
 import type { Issue } from '../../shared/types.ts';
+import type { Rect } from './tooltip.ts';
 import { log } from '../../shared/log.ts';
 import { offsetToPosition, textContentOf, type TextSlot } from '../replacement.ts';
 
@@ -105,16 +106,142 @@ function rangeFor(field: HTMLElement, start: number, end: number): Range | null 
   return range;
 }
 
+// ── Hit-testing & hover (task 4.6, UX §5) ──────────────────────────────────
+// Highlight ranges are not clickable — the page text under them belongs to
+// the host. Paint stores per-issue client rects; document-level capture
+// listeners hit-test pointer coordinates against them.
+
+interface HitEntry {
+  issue: Issue;
+  rects: Rect[];
+}
+const hitStore = new Map<HTMLElement, HitEntry[]>();
+let ceHandlers: {
+  onIssueClick(issue: Issue, rect: Rect, field: HTMLElement): void;
+  onIssueHover(issue: Issue | null, rect: Rect | null): void;
+} | null = null;
+let ceListenersAttached = false;
+
+export function registerCeHitHandlers(handlers: {
+  onIssueClick(issue: Issue, rect: Rect, field: HTMLElement): void;
+  onIssueHover(issue: Issue | null, rect: Rect | null): void;
+}): void {
+  ceHandlers = handlers;
+  attachCeListeners();
+}
+
+function attachCeListeners(): void {
+  if (ceListenersAttached || typeof document === 'undefined') return;
+  ceListenersAttached = true;
+
+  const inRect = (x: number, y: number, r: Rect): boolean =>
+    x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+
+  let hoverIssue: Issue | null = null;
+  let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const cancelDwell = (): void => {
+    if (hoverTimer !== undefined) {
+      clearTimeout(hoverTimer);
+      hoverTimer = undefined;
+    }
+  };
+
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (ceHandlers === null) return;
+      const path = e.composedPath();
+      // clicks inside our overlay (card) or the focused field are not hits
+      if (path.some((n) => n instanceof HTMLElement && n.hasAttribute('data-tfx-overlay'))) return;
+      const x = e.clientX;
+      const y = e.clientY;
+      for (const [field, entries] of hitStore) {
+        for (const entry of entries) {
+          for (const r of entry.rects) {
+            if (inRect(x, y, r)) {
+              ceHandlers.onIssueClick(entry.issue, r, field);
+              return;
+            }
+          }
+        }
+      }
+      // §5 outside-click: close the card unless the click is in a field
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('tfx:outside-click', { detail: { path } }));
+      }
+    },
+    true,
+  );
+
+  let moveRaf = 0;
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      if (ceHandlers === null || moveRaf !== 0) return;
+      moveRaf = requestAnimationFrame(() => {
+        moveRaf = 0;
+        const x = e.clientX;
+        const y = e.clientY;
+        let hit: { issue: Issue; rect: Rect } | null = null;
+        for (const [, entries] of hitStore) {
+          for (const entry of entries) {
+            for (const r of entry.rects) {
+              if (inRect(x, y, r)) {
+                hit = { issue: entry.issue, rect: r };
+                break;
+              }
+            }
+            if (hit !== null) break;
+          }
+          if (hit !== null) break;
+        }
+        if (hit === null) {
+          if (hoverIssue !== null) {
+            cancelDwell();
+            hoverIssue = null;
+            const handlers = ceHandlers;
+            if (handlers !== null) handlers.onIssueHover(null, null);
+          }
+          return;
+        }
+        if (hoverIssue !== hit.issue) {
+          cancelDwell();
+          hoverIssue = hit.issue;
+          const hitIssue = hit.issue;
+          const hitRect = hit.rect;
+          hoverTimer = setTimeout(() => {
+            hoverTimer = undefined;
+            const handlers = ceHandlers;
+            if (handlers !== null && hoverIssue !== null) {
+              handlers.onIssueHover(hitIssue, hitRect);
+            }
+          }, 150);
+        }
+      });
+    },
+    { passive: true, capture: true },
+  );
+}
+
 function paint(field: HTMLElement): void {
   try {
     const reg = registry();
     if (reg === null) return;
     const issues = lastIssues.get(field) ?? [];
     const byType: Record<Issue['type'], Range[]> = { layout: [], spell: [], advisory: [] };
+    const hitEntries: HitEntry[] = [];
     for (const issue of issues) {
       const range = rangeFor(field, issue.range.start, issue.range.end);
-      if (range !== null) byType[issue.type].push(range);
+      if (range !== null) {
+        byType[issue.type].push(range);
+        const rects = [...range.getClientRects()]
+          .filter((r) => r.width > 0)
+          .map((r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom }));
+        if (rects.length > 0) hitEntries.push({ issue, rects });
+      }
     }
+    hitStore.set(field, hitEntries);
     for (const type of Object.keys(byType) as Issue['type'][]) {
       const ranges = byType[type];
       const HighlightCtor = (
@@ -160,6 +287,7 @@ export function renderCeIssues(field: HTMLElement, issues: Issue[]): void {
 /** Remove highlights + observer for a field (blur / store clear). */
 export function clearCeIssues(field: HTMLElement): void {
   lastIssues.delete(field);
+  hitStore.delete(field);
   observers.get(field)?.disconnect();
   observers.delete(field);
   const reg = registry();

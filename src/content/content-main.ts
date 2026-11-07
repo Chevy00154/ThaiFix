@@ -14,7 +14,8 @@ import { isMsg } from '../shared/messages.ts';
 import type { Issue } from '../shared/types.ts';
 import { convertLayout, quickPathIssues } from '../engine/layout/converter.ts';
 import { createEngineValidation } from '../engine/layout/validation.ts';
-import { loadDict, loadEnDict } from '../engine/dict/dict-loader.ts';
+import { createEngineFacade } from '../engine/engine-facade.ts';
+import { loadDict, loadEnDict, loadTypos } from '../engine/dict/dict-loader.ts';
 import { createSegmenter } from '../engine/dict/segmenter.ts';
 import { UserDictStore } from '../engine/dict/user-dict.ts';
 import { STORAGE_KEYS } from '../shared/settings.ts';
@@ -22,6 +23,8 @@ import { startFieldMonitoring, type MonitoredField } from './field-monitor.ts';
 import { suggestionStore } from './suggestion-store.ts';
 import { replaceInContentEditable, replaceInControl } from './replacement.ts';
 import { ensureOverlay, type OverlayHost } from './overlay/overlay-host.ts';
+import { registerCeHitHandlers } from './overlay/highlight.ts';
+import type { Rect } from './overlay/tooltip.ts';
 import { clearCeIssues, renderCeIssues } from './overlay/highlight.ts';
 import { clearControlIssues, renderControlIssues } from './overlay/mirror.ts';
 import { SuggestionCard } from './overlay/tooltip.ts';
@@ -37,6 +40,7 @@ type ActiveField = {
 let activeField: ActiveField | null = null;
 let overlayHost: OverlayHost | null = null;
 let card: SuggestionCard | null = null;
+let mirrorHoverHandler: ((issue: Issue | null, rect: Rect | null) => void) | null = null;
 
 // Real dictionaries + user-dict mirror (task 3.10): the converter scores
 // against the shipped 25k dictionary via the segmenter; user words join the
@@ -45,6 +49,11 @@ let card: SuggestionCard | null = null;
 const userDictStore = new UserDictStore();
 const segmenter = createSegmenter({ dict: loadDict().map, userDict: userDictStore.added });
 const validation = createEngineValidation({ segmenter, enDict: loadEnDict().set });
+const facade = createEngineFacade({
+  dict: loadDict().map,
+  userDict: userDictStore,
+  typos: loadTypos(),
+});
 const LAYOUT_DEFAULT = 'kedmanee' as const; // per-site/settings wiring lands in 5.2
 
 function extractText(field: ActiveField): string {
@@ -107,7 +116,9 @@ export function handleConvertSelection(): void {
 /** Quick-path body (DATA §4.3): stage layout issues for the focused field. */
 function onFieldInput(field: ActiveField): void {
   const text = extractText(field);
-  const issues = quickPathIssues(text, LAYOUT_DEFAULT, { validation }).filter(
+  const layoutIssues = quickPathIssues(text, LAYOUT_DEFAULT, { validation });
+  const spellIssues = facade.check(text, { advisory: false });
+  const issues = [...layoutIssues, ...spellIssues].filter(
     (i) => !sessionIgnored.has(i.original), // เพิกเฉย = session-ignore (UX §5)
   );
   suggestionStore.setIssues(field.el, issues);
@@ -125,6 +136,7 @@ function renderFieldIssues(field: ActiveField, issues: Issue[]): void {
   if (field.el instanceof HTMLInputElement || field.el instanceof HTMLTextAreaElement) {
     renderControlIssues(overlayHost, field.el, issues, {
       onIssueClick: (issue, rect) => openCardFor(field, issue, rect),
+      onIssueHover: mirrorHoverHandler ?? undefined,
     });
   }
 }
@@ -147,6 +159,30 @@ function openCardFor(
 function closeCardAndRefocus(field: ActiveField | null): void {
   card?.close();
   if (field !== null && field.el instanceof HTMLElement) field.el.focus();
+}
+
+// ── Hover dwell (task 4.6, UX §5: 150 ms over a squiggle auto-opens) ───────
+let hoverDwell: ReturnType<typeof setTimeout> | undefined;
+
+function openCardFromHover(issue: Issue, rect: Rect): void {
+  if (activeField === null) return;
+  card?.open(rect, issue);
+}
+
+function cancelHoverDwell(): void {
+  if (hoverDwell !== undefined) {
+    clearTimeout(hoverDwell);
+    hoverDwell = undefined;
+  }
+}
+
+function scheduleHoverDwell(issue: Issue, rect: Rect | null): void {
+  if (rect === null) return; // invariant: rect accompanies a non-null issue
+  cancelHoverDwell();
+  hoverDwell = setTimeout(() => {
+    hoverDwell = undefined;
+    openCardFromHover(issue, rect);
+  }, 150);
 }
 
 function applyFix(field: ActiveField, issue: Issue, suggestionText: string): void {
@@ -237,6 +273,36 @@ function init(): void {
           .catch(() => log.debug('add-to-dict failed'));
       },
       onClose: () => closeCardAndRefocus(activeField),
+    });
+    // CE hit-testing + hover dwell (task 4.6): clicks and pointer moves over
+    // Highlight ranges (§5). Mirror squiggle hover arrives via MirrorHandlers.
+    registerCeHitHandlers({
+      onIssueClick: (issue, rect, _field) => {
+        cancelHoverDwell();
+        if (activeField !== null) openCardFor(activeField, issue, rect);
+      },
+      onIssueHover: (issue, rect) => {
+        if (issue === null) {
+          cancelHoverDwell();
+          return;
+        }
+        scheduleHoverDwell(issue, rect);
+      },
+    });
+    // Mirror squiggle hover (§4.6): same dwell path.
+    mirrorHoverHandler = (issue, rect) => {
+      if (issue === null) {
+        cancelHoverDwell();
+        return;
+      }
+      scheduleHoverDwell(issue, rect);
+    };
+    // §5 outside-click: close the card unless the click is in the card or the
+    // focused field (the hit-test dispatches 'tfx:outside-click' on misses).
+    document.addEventListener('tfx:outside-click', () => {
+      if (card?.isOpen !== true) return;
+      if (activeField !== null && document.activeElement === activeField.el) return;
+      card.close();
     });
   }
   // Delegated lifecycle via field-monitor (3_UX_FLOW.md §2): focus tracking,

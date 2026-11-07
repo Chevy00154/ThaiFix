@@ -180,6 +180,60 @@ export function createEngineFacade(deps: FacadeDeps): {
       i = j;
     }
 
+    // L0 substring pass (DATA §3.3 in-run): typos entries occurring inside a
+    // segmented Thai run (ปลี่ยน inside ปลี่ยนแผน) never form their own token
+    // when dictionary fragments (ลี่) interleave. Scan the whole text but skip
+    // matches fully contained in a single KNOWN token span (เขี ⊂ เขียน is a
+    // false positive; a match spanning unknown+fragment+unknown is a typo).
+    const knownSpans: { start: number; end: number }[] = tokens
+      .filter((t) => t.known && t.thai)
+      .map((t) => ({ start: t.start, end: t.end }));
+    const typoRanges: { start: number; end: number }[] = [];
+    for (const issue of issues) typoRanges.push(issue.range);
+    for (const [wrong, right] of deps.typos) {
+      if (wrong.length < 2) continue;
+      if (!deps.dict.has(normalizeThaiWord(right))) continue;
+      let from = 0;
+      for (;;) {
+        const at = text.indexOf(wrong, from);
+        if (at === -1) break;
+        from = at + wrong.length;
+        const range = { start: at, end: at + wrong.length };
+        const containedInKnown = knownSpans.some(
+          (k) => k.start <= range.start && range.end <= k.end,
+        );
+        if (containedInKnown) continue;
+        // skip if an existing issue already covers this span
+        const covered = issues.some(
+          (i) => i.range.start <= range.start && i.range.end >= range.end,
+        );
+        if (covered) continue;
+        issues.push({
+          id: `spell:${range.start}:${range.end}:${wrong}`,
+          type: 'spell',
+          range,
+          original: wrong,
+          primary: { text: right },
+          alternates: [],
+          confidence: 0.99,
+        });
+        typoRanges.push(range);
+      }
+    }
+    // drop fragment false-positives: token issues INSIDE a typo range
+    const filtered = issues.filter(
+      (i) =>
+        i.type !== 'spell' ||
+        !typoRanges.some(
+          (r) =>
+            r.start <= i.range.start &&
+            i.range.end <= r.end &&
+            (r.start !== i.range.start || r.end !== i.range.end),
+        ),
+    );
+    issues.length = 0;
+    issues.push(...filtered);
+
     if (opts?.advisory === true) issues.push(...advisoryIssues(text));
     return issues;
   }
