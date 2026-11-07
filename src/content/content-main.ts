@@ -24,6 +24,7 @@ import { replaceInContentEditable, replaceInControl } from './replacement.ts';
 import { ensureOverlay, type OverlayHost } from './overlay/overlay-host.ts';
 import { clearCeIssues, renderCeIssues } from './overlay/highlight.ts';
 import { clearControlIssues, renderControlIssues } from './overlay/mirror.ts';
+import { SuggestionCard } from './overlay/tooltip.ts';
 
 /** True while the page is considered hostile/failed — all work is skipped. */
 let disabled = false;
@@ -35,6 +36,7 @@ type ActiveField = {
 
 let activeField: ActiveField | null = null;
 let overlayHost: OverlayHost | null = null;
+let card: SuggestionCard | null = null;
 
 // Real dictionaries + user-dict mirror (task 3.10): the converter scores
 // against the shipped 25k dictionary via the segmenter; user words join the
@@ -105,7 +107,9 @@ export function handleConvertSelection(): void {
 /** Quick-path body (DATA §4.3): stage layout issues for the focused field. */
 function onFieldInput(field: ActiveField): void {
   const text = extractText(field);
-  const issues = quickPathIssues(text, LAYOUT_DEFAULT, { validation });
+  const issues = quickPathIssues(text, LAYOUT_DEFAULT, { validation }).filter(
+    (i) => !sessionIgnored.has(i.original), // เพิกเฉย = session-ignore (UX §5)
+  );
   suggestionStore.setIssues(field.el, issues);
   renderFieldIssues(field, issues);
   log.debug('quick-path staged issues', issues.length);
@@ -119,7 +123,49 @@ function renderFieldIssues(field: ActiveField, issues: Issue[]): void {
     return;
   }
   if (field.el instanceof HTMLInputElement || field.el instanceof HTMLTextAreaElement) {
-    renderControlIssues(overlayHost, field.el, issues);
+    renderControlIssues(overlayHost, field.el, issues, {
+      onIssueClick: (issue, rect) => openCardFor(field, issue, rect),
+    });
+  }
+}
+
+// ── Suggestion card (task 4.5 + mirror-click half of 4.6) ──────────────────
+
+/** Words the user dismissed with เพิกเฉย this session (memory only, PRD G3). */
+const sessionIgnored = new Set<string>();
+
+function openCardFor(
+  _field: ActiveField,
+  issue: Issue,
+  rect: { left: number; top: number; right: number; bottom: number },
+): void {
+  // _field reserved for 4.7 (Enter applies to the active field's caret state)
+  if (overlayHost === null || card === null) return;
+  card.open(rect, issue);
+}
+
+function closeCardAndRefocus(field: ActiveField | null): void {
+  card?.close();
+  if (field !== null && field.el instanceof HTMLElement) field.el.focus();
+}
+
+function applyFix(field: ActiveField, issue: Issue, suggestionText: string): void {
+  const req = {
+    start: issue.range.start,
+    end: issue.range.end,
+    original: issue.original,
+    suggestion: suggestionText,
+  };
+  const result =
+    field.kind === 'contenteditable'
+      ? replaceInContentEditable(field.el, req)
+      : replaceInControl(field.el as HTMLInputElement | HTMLTextAreaElement, req);
+  if (result.ok) {
+    closeCardAndRefocus(field);
+    onFieldInput(field); // live re-check: issues refresh after the edit
+  } else {
+    log.debug('card apply skipped'); // static reason only
+    card?.close();
   }
 }
 
@@ -143,6 +189,55 @@ function init(): void {
     overlayHost = null;
   } else {
     overlayHost = overlay;
+    // Suggestion card (task 4.5): callbacks close over the ACTIVE field.
+    card = new SuggestionCard(overlay.cardLayer, {
+      onApply: (suggestionText) => {
+        if (activeField === null) return;
+        // the fix targets the last-staged issue for the selected suggestion
+        const issues = suggestionStore.getIssues(activeField.el);
+        const issue =
+          issues.find((i) => suggestionText === i.primary.text) ??
+          issues.find((i) => i.alternates.some((a) => a.text === suggestionText));
+        if (issue === undefined) {
+          card?.close();
+          return;
+        }
+        applyFix(activeField, issue, suggestionText);
+      },
+      onIgnore: () => {
+        if (activeField === null) return;
+        const issues = suggestionStore.getIssues(activeField.el);
+        for (const i of issues) sessionIgnored.add(i.original);
+        card?.close();
+        onFieldInput(activeField); // re-check: ignored runs drop out
+      },
+      onAddToDict: () => {
+        if (activeField === null) return;
+        const issues = suggestionStore.getIssues(activeField.el);
+        const words = issues.map((i) => i.primary.text);
+        void chrome.storage.local
+          .get(STORAGE_KEYS.userDict)
+          .then((bag) => {
+            const ud = bag[STORAGE_KEYS.userDict] as
+              { added?: unknown; ignored?: unknown } | undefined;
+            const added = new Set<string>(Array.isArray(ud?.added) ? (ud.added as string[]) : []);
+            for (const w of words) added.add(w);
+            const next = {
+              added: [...added],
+              ignored: Array.isArray(ud?.ignored) ? (ud.ignored as string[]) : [],
+            };
+            return chrome.storage.local.set({ [STORAGE_KEYS.userDict]: next }).then(() => {
+              userDictStore.setAll(next); // live update (mirror invalidation)
+            });
+          })
+          .then(() => {
+            card?.close();
+            if (activeField !== null) onFieldInput(activeField);
+          })
+          .catch(() => log.debug('add-to-dict failed'));
+      },
+      onClose: () => closeCardAndRefocus(activeField),
+    });
   }
   // Delegated lifecycle via field-monitor (3_UX_FLOW.md §2): focus tracking,
   // IME guard, throttled quick-path trigger — one listener set per frame.
@@ -152,6 +247,7 @@ function init(): void {
     },
     onFieldBlurred: (el) => {
       if (activeField !== null && activeField.el === el) {
+        card?.close(); // card dies with the field (UX §11)
         clearFieldIssues(activeField); // highlights die with the field (UX §11)
         activeField = null;
       }

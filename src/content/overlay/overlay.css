@@ -104,3 +104,119 @@
    <style data-tfx="highlights">) — shadow rules cannot reach page text, and
    static colors are required because highlight pseudos resolve against the
    page element context, not our shadow tokens. Single source: highlight.ts. */
+
+/* ── Suggestion card (task 4.5, UX §4.4 anatomy) ────────────────────────── */
+.tfx-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.tfx-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tfx-c-spell);
+}
+.tfx-card[data-type='layout'] .tfx-dot {
+  background: var(--tfx-c-layout);
+}
+.tfx-card[data-type='advisory'] .tfx-dot {
+  background: var(--tfx-c-advisory);
+}
+.tfx-card-class {
+  font-weight: 600;
+  flex: 1;
+  font-size: 13px;
+}
+.tfx-chip {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--tfx-border);
+  opacity: 0.85;
+}
+.tfx-chip-sure {
+  color: var(--tfx-ok, #059669);
+  border-color: currentcolor;
+}
+.tfx-chip-likely {
+  color: var(--tfx-accent, #2563eb);
+  border-color: currentcolor;
+}
+.tfx-chip-guess {
+  color: var(--tfx-warn, #d97706);
+  border-color: currentcolor;
+}
+.tfx-close {
+  font-family: inherit;
+  background: none;
+  border: none;
+  color: var(--tfx-fg);
+  opacity: 0.6;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0 2px;
+}
+.tfx-close:hover {
+  opacity: 1;
+}
+.tfx-card-main {
+  font-size: 14px;
+}
+.tfx-orig {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.tfx-arrow {
+  opacity: 0.55;
+}
+.tfx-fix {
+  font-weight: 700;
+  color: var(--tfx-accent, #2563eb);
+}
+.tfx-alt {
+  color: var(--tfx-fg);
+  cursor: pointer;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+.tfx-alt:hover {
+  background: var(--tfx-border);
+}
+.tfx-fix.tfx-selected,
+.tfx-alt.tfx-selected {
+  outline: 2px solid var(--tfx-accent, #2563eb);
+  outline-offset: 1px;
+}
+.tfx-alts {
+  list-style: circle;
+  padding-left: 20px;
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.tfx-card-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.tfx-act {
+  font-family: inherit;
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--tfx-border);
+  background: none;
+  color: var(--tfx-fg);
+  cursor: pointer;
+}
+.tfx-act-apply {
+  background: var(--tfx-accent, #2563eb);
+  border-color: var(--tfx-accent, #2563eb);
+  color: #ffffff;
+}
+.tfx-card-foot {
+  margin-top: 7px;
+  font-size: 11px;
+  opacity: 0.6;
+}

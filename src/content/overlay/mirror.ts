@@ -22,6 +22,7 @@ interface GhostBinding {
   ghost: HTMLDivElement;
   field: ControlField;
   issues: Issue[];
+  handlers: MirrorHandlers;
   cleanup: () => void;
 }
 
@@ -123,6 +124,7 @@ function render(overlay: OverlayHost, binding: GhostBinding): void {
       const el = document.createElement('div');
       el.className = 'tfx-squiggle';
       el.dataset.type = issue.type;
+      el.dataset.idx = String(issues.indexOf(issue));
       el.style.left = `${rect.left}px`;
       el.style.top = `${rect.bottom - 3}px`;
       el.style.width = `${rect.width}px`;
@@ -134,16 +136,41 @@ function render(overlay: OverlayHost, binding: GhostBinding): void {
 }
 
 /** Render issues for a control field (creates/refreshes its ghost). */
+export interface MirrorHandlers {
+  /** Squiggle clicked (§4.6 mirror half) — issue + its squiggle rect. */
+  onIssueClick?(
+    issue: Issue,
+    rect: { left: number; top: number; right: number; bottom: number },
+  ): void;
+}
+
 export function renderControlIssues(
   overlay: OverlayHost,
   field: ControlField,
   issues: Issue[],
+  handlers: MirrorHandlers = {},
 ): void {
   let binding = bindings.get(field);
   if (binding === undefined) {
     const ghost = document.createElement('div');
     ghost.className = 'tfx-ghost';
     overlay.mirrorLayer.append(ghost);
+    ghost.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      if (target === null || !target.classList.contains('tfx-squiggle')) return;
+      const b = bindings.get(field);
+      if (b === undefined || b.handlers.onIssueClick === undefined) return;
+      const idx = Number.parseInt(target.dataset.idx ?? '-1', 10);
+      const issue = b.issues[idx];
+      if (issue === undefined) return;
+      const r = target.getBoundingClientRect();
+      b.handlers.onIssueClick(issue, {
+        left: r.left,
+        top: r.top,
+        right: r.right,
+        bottom: r.bottom,
+      });
+    });
 
     // rAF-coalesced sync on field scroll + window scroll/resize (UX §4.2)
     let raf = 0;
@@ -166,6 +193,7 @@ export function renderControlIssues(
       ghost,
       field,
       issues,
+      handlers,
       cleanup: (): void => {
         ro.disconnect();
         field.removeEventListener('scroll', schedule);
@@ -179,6 +207,7 @@ export function renderControlIssues(
   }
 
   binding.issues = issues;
+  binding.handlers = handlers;
   const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
   paintGhost(binding.ghost, field, dark);
   render(overlay, binding);
