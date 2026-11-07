@@ -26,6 +26,8 @@ export interface ThaiToken {
   start: number;
   end: number;
   known: boolean;
+  /** True iff this token came from a Thai-chunk DP (vs ASCII/digit/boundary). */
+  thai: boolean;
   /** DP cost contribution of this token (diagnostics; lower = more certain). */
   score: number;
 }
@@ -205,12 +207,20 @@ export function createSegmenter(deps: SegmenterDeps): Segmenter {
             start: i + seg.start,
             end: i + seg.end,
             known: seg.known,
+            thai: true,
             score: seg.score,
           });
         }
       } else {
         // ASCII runs, Thai digits, boundaries: valid content, never flagged
-        tokens.push({ text: text.slice(i, j), start: i, end: j, known: true, score: 0 });
+        tokens.push({
+          text: text.slice(i, j),
+          start: i,
+          end: j,
+          known: true,
+          thai: false,
+          score: 0,
+        });
       }
       i = j;
     }
