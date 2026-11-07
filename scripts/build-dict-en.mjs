@@ -99,6 +99,7 @@ const SUPPLEMENT = [
   'hello',
   'hi',
   'hey',
+  'ok',
   'okay',
   'sorry',
   'thanks',

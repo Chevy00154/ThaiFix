@@ -15,8 +15,8 @@ describe('loadEnDict', () => {
       console.warn(`tfx-perf: en dict parse ${ms.toFixed(1)} ms > 250 ms budget (soft-warn)`);
     }
     expect(ms).toBeLessThan(500); // hard ceiling: 2× budget
-    expect(d.count).toBe(10_057);
-    expect(d.set.size).toBe(10_057);
+    expect(d.count).toBe(10_058);
+    expect(d.set.size).toBe(10_058);
     expect(d.version).toBe('1.0.0');
   });
 

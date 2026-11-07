@@ -202,7 +202,16 @@ export function convertLayout(
       converted = convertQwertyRun(run.text, tables);
       score = ctx.validation.scoreAsThaiWords(converted);
       // Mixed-language guard (rule 6): an English word needs overwhelming proof.
-      if (ctx.validation.isEnglishWord(run.text.toLowerCase()) && score < 1) continue;
+      // Mixed-language guard (rule 6 + errata #8): English words need score 1,
+      // and runs shorter than 3 chars never auto-convert — 2-letter English
+      // combos map to perfect Thai words too easily (ok → นา). The hotkey
+      // path (task 2.8) is unaffected: manual intent overrides the guard.
+      if (
+        ctx.validation.isEnglishWord(run.text.toLowerCase()) &&
+        (score < 1 || run.text.length < 3)
+      ) {
+        continue;
+      }
     } else {
       converted = convertThaiRun(run.text, tables);
       if (ctx.validation.isThaiWordSequence(run.text)) continue; // real Thai — leave it

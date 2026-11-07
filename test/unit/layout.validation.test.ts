@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { createFixtureValidation } from '../../src/engine/layout/validation.ts';
+import { convertLayout } from '../../src/engine/layout/converter.ts';
+import {
+  createEngineValidation,
+  createFixtureValidation,
+} from '../../src/engine/layout/validation.ts';
+import { createSegmenter } from '../../src/engine/dict/segmenter.ts';
+import { loadDict, loadEnDict } from '../../src/engine/dict/dict-loader.ts';
 
 // Fixture mirroring the converter's test corpus (task 2.4 stub; real dict: task 3.x)
 const v = createFixtureValidation(
@@ -53,5 +59,40 @@ describe('createFixtureValidation (stub)', () => {
     expect(v.isEnglishWord('hello')).toBe(true);
     expect(v.isEnglishWord('HELLO')).toBe(true);
     expect(v.isEnglishWord('cdh')).toBe(false);
+  });
+});
+
+describe('createEngineValidation — real dictionary (task 3.10)', () => {
+  const seg = createSegmenter({ dict: loadDict().map });
+  const real = createEngineValidation({ segmenter: seg, enDict: loadEnDict().set });
+
+  it('scores real words at 1.0', () => {
+    expect(real.scoreAsThaiWords('แก้ว')).toBe(1);
+    expect(real.scoreAsThaiWords('สวัสดีครับ')).toBe(1);
+  });
+
+  it('boundary case เวเกา scores exactly 0.6 (เว unknown + เกา known)', () => {
+    expect(real.scoreAsThaiWords('เวเกา')).toBeCloseTo(0.6, 10);
+  });
+
+  it('isThaiWordSequence / isEnglishWord', () => {
+    expect(real.isThaiWordSequence('สวัสดีครับ')).toBe(true);
+    expect(real.isThaiWordSequence('เวเกา')).toBe(false);
+    expect(real.isEnglishWord('deadline')).toBe(true);
+    expect(real.isEnglishWord('cdh')).toBe(false);
+  });
+
+  it('L2 converter vectors under REAL validation (DATA §6 L2, errata #4)', () => {
+    const ctx = { validation: real };
+    // flagship accepts hold with the shipped dictionary
+    expect(convertLayout('cdh;', 'qwerty', 'kedmanee', ctx)?.runs[0]?.converted).toBe('แก้ว');
+    expect(convertLayout('l;ylfu', 'qwerty', 'kedmanee', ctx)?.runs[0]?.converted).toBe('สวัสดี');
+    // ครับวน: ครับ + วน both real → score 1.0 accept (errata #4)
+    expect(convertLayout('8iy[;o', 'qwerty', 'kedmanee', ctx)?.runs[0]?.converted).toBe('ครับวน');
+    // เวเกา lands exactly at the 0.6 boundary → accept per §2.3 (fixture corpus rejected it)
+    expect(convertLayout('g;gdk', 'qwerty', 'kedmanee', ctx)?.runs[0]?.converted).toBe('เวเกา');
+    // mixed-language guard: English words need score 1 → rejected
+    expect(convertLayout('hello', 'qwerty', 'kedmanee', ctx)).toBeNull();
+    expect(convertLayout('ok', 'qwerty', 'kedmanee', ctx)).toBeNull();
   });
 });

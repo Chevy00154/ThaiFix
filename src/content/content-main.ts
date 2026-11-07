@@ -12,7 +12,11 @@
 import { log } from '../shared/log.ts';
 import { isMsg } from '../shared/messages.ts';
 import { convertLayout, quickPathIssues } from '../engine/layout/converter.ts';
-import { createFixtureValidation } from '../engine/layout/validation.ts';
+import { createEngineValidation } from '../engine/layout/validation.ts';
+import { loadDict, loadEnDict } from '../engine/dict/dict-loader.ts';
+import { createSegmenter } from '../engine/dict/segmenter.ts';
+import { UserDictStore } from '../engine/dict/user-dict.ts';
+import { STORAGE_KEYS } from '../shared/settings.ts';
 import { startFieldMonitoring, type MonitoredField } from './field-monitor.ts';
 import { suggestionStore } from './suggestion-store.ts';
 import { replaceInContentEditable, replaceInControl } from './replacement.ts';
@@ -27,26 +31,13 @@ type ActiveField = {
 
 let activeField: ActiveField | null = null;
 
-// Placeholder validation corpus until the real dictionary lands — task 3.10
-// swaps this for the segmenter-backed validator behind the same interface.
-const validation = createFixtureValidation(
-  [
-    'สวัสดี',
-    'ครับ',
-    'แก้ว',
-    'น้ำ',
-    'ปลา',
-    'เปลี่ยน',
-    'เขียน',
-    'รายงาน',
-    'ส่ง',
-    'ภาษา',
-    'ไทย',
-    'มี',
-    'ใหม่',
-  ],
-  ['hello', 'world', 'ok', 'hi', 'the', 'report', 'deadline', 'test', 'chrome', 'google'],
-);
+// Real dictionaries + user-dict mirror (task 3.10): the converter scores
+// against the shipped 25k dictionary via the segmenter; user words join the
+// known set live (content-main owns the chrome.storage wiring — engine stays
+// chrome-free per the boundary rule).
+const userDictStore = new UserDictStore();
+const segmenter = createSegmenter({ dict: loadDict().map, userDict: userDictStore.added });
+const validation = createEngineValidation({ segmenter, enDict: loadEnDict().set });
 const LAYOUT_DEFAULT = 'kedmanee' as const; // per-site/settings wiring lands in 5.2
 
 function extractText(field: ActiveField): string {
@@ -135,6 +126,31 @@ function init(): void {
   chrome.runtime.onMessage.addListener((raw) => {
     if (isMsg(raw) && raw.type === 'COMMAND_CONVERT_SELECTION') handleConvertSelection();
     return false;
+  });
+  // User-dict mirror wiring (DATA §3.4, deferred from task 3.8): initial load
+  // + live invalidation. Values are the user's own words — settings-shaped
+  // data only, never field text (PRD G2).
+  void chrome.storage.local
+    .get(STORAGE_KEYS.userDict)
+    .then((bag) => {
+      const ud = bag[STORAGE_KEYS.userDict] as { added?: unknown; ignored?: unknown } | undefined;
+      userDictStore.setAll({
+        added: Array.isArray(ud?.added) ? (ud.added as string[]) : [],
+        ignored: Array.isArray(ud?.ignored) ? (ud.ignored as string[]) : [],
+      });
+      log.debug('user dict loaded', userDictStore.added.size);
+    })
+    .catch(() => log.debug('user dict load skipped'));
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local') return;
+    const change = changes[STORAGE_KEYS.userDict];
+    if (change === undefined) return;
+    const ud = change.newValue as { added?: unknown; ignored?: unknown } | undefined;
+    userDictStore.setAll({
+      added: Array.isArray(ud?.added) ? (ud.added as string[]) : [],
+      ignored: Array.isArray(ud?.ignored) ? (ud.ignored as string[]) : [],
+    });
+    log.debug('user dict updated');
   });
   log.debug('content script ready');
 }

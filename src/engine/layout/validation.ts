@@ -88,3 +88,43 @@ export function createFixtureValidation(
     },
   };
 }
+
+/**
+ * Real-dictionary validation — task 3.10 (.docs/6_TASKS.md): swaps the Phase 2
+ * fixture stub for segmenter-backed scoring against the shipped dictionary
+ * (and honors userDict words via the segmenter's known set). Same interface —
+ * converter code is untouched.
+ */
+import type { Segmenter } from '../dict/segmenter.ts';
+
+export function createEngineValidation(deps: {
+  segmenter: Segmenter;
+  enDict: ReadonlySet<string>;
+}): LayoutValidation {
+  return {
+    scoreAsThaiWords(text: string): number {
+      const tokens = deps.segmenter.segment(text);
+      let thai = 0;
+      let known = 0;
+      for (const t of tokens) {
+        if (!t.thai) continue;
+        thai += t.text.length;
+        if (t.known) known += t.text.length;
+      }
+      return thai === 0 ? 0 : known / thai;
+    },
+    isThaiWordSequence(text: string): boolean {
+      const tokens = deps.segmenter.segment(text);
+      let any = false;
+      for (const t of tokens) {
+        if (!t.thai) continue;
+        any = true;
+        if (!t.known) return false;
+      }
+      return any;
+    },
+    isEnglishWord(word: string): boolean {
+      return deps.enDict.has(word.toLowerCase());
+    },
+  };
+}
