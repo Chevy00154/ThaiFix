@@ -62,18 +62,18 @@ in a textarea and pressing `Alt+Shift+K` replaces it with `แก้ว` via the
 **Exit criteria:** DATA §6 L4/L5 golden vectors pass; perf budget met; privacy audit green with
 real dictionaries bundled.
 
-- [ ] **3.1** `scripts/build-dict.mjs`: fetch & merge source wordlists (SELEX / PyThaiNLP words_th / NECTEC freq / Thai Wikipedia titles) → normalized, freq-ranked, ≤ 60k entries `src/data/dict_th.json` per DATA §3.1; record licenses in PRIVACY.md; deterministic-output CI check. **Verify redistribution licenses before merging.**
-- [ ] **3.2** `src/engine/dict/dict-loader.ts`: static ESM import → `Map<string, number>` (drop `pos`), parse ≤ 250 ms test; chunked-load escape hatch stub (`dict_core`/`dict_ext`) behind a flag.
-- [ ] **3.3** `dict_en_10k.json` build + `Set<string>` loader (DATA §3.2) — suppressor + reverse-direction validator.
-- [ ] **3.4** `src/engine/dict/levenshtein.ts` — banded OSA Damerau-Levenshtein with early exit, Thai homophone cost classes (DATA §5.3); exhaustive small-alphabet unit tests (correct distances vs brute-force reference).
-- [ ] **3.5** `src/engine/dict/segmenter.ts` — maximal matching + DP per DATA §4.1: chunk pre-tokenizer, DP costs, unknown-span chaining, `ำ` normalization (§3.5), LRU cache; golden vectors L4 green.
-- [ ] **3.6** `src/engine/dict/spell.ts` — pipeline DATA §5.1: typos short-circuit (L0), `edits1` with Thai tone-mark/saraAm edit classes and weights (§5.2), pruned `edits2` with prefix-trie shortlist, frequency scoring, confidence sigmoid (§5.4); golden vectors L5 green incl. user_dict suppression.
-- [ ] **3.7** `scripts/build-typos.mjs` + seed ≥ 100 curated entries in `src/data/typos.json` (schema-enforced: wrong∉dict, right∈dict, class enum — DATA §3.3); grow to ≥ 500 target backlog note.
-- [ ] **3.8** `src/engine/dict/user-dict.ts` — in-memory mirror of `tfx:user_dict`, `chrome.storage.onChanged` invalidation; words respected by both spell + layout passes (DATA §3.4).
-- [ ] **3.9** `src/engine/engine-facade.ts` — `check(text, ctx) → Issue[]` composing segmenter → spell → advisory stubs; delta-mode recheck of changed chunks only (ARCH §4.3, DATA §4.2 flag rules); ensure zero DOM/chrome imports (boundary test).
-- [ ] **3.10** Swap Phase 2's stub dictionary validation to the real segmenter scoring; re-run converter vectors (L2) — expect `สวัสดี`/`แก้ว` accepts and reject-cases to stay rejected.
-- [ ] **3.11** Perf: spell pass on 2,000-char realistic Thai paragraph ≤ 80 ms p95; full keystroke-to-issues pipeline ≤ 300 ms p95 incl. 220 ms debounce (ARCH §6.1); long-task chunking per DATA §4.1 note. Paste performance panel output.
-- [ ] **3.12** Memory check: steady-state heap ≤ 60 MB with dictionary loaded in a long fixture session (ARCH §6.2); document heap snapshot numbers in task report.
+- [x] **3.1** `scripts/build-dict.mjs`: fetch & merge source wordlists (SELEX / PyThaiNLP words_th / NECTEC freq / Thai Wikipedia titles) → normalized, freq-ranked, ≤ 60k entries `src/data/dict_th.json` per DATA §3.1; record licenses in PRIVACY.md; deterministic-output CI check. **Verify redistribution licenses before merging.**
+- [x] **3.2** `src/engine/dict/dict-loader.ts`: static ESM import → `Map<string, number>` (drop `pos`), parse ≤ 250 ms test; chunked-load escape hatch stub (`dict_core`/`dict_ext`) behind a flag.
+- [x] **3.3** `dict_en_10k.json` build + `Set<string>` loader (DATA §3.2) — suppressor + reverse-direction validator.
+- [x] **3.4** `src/engine/dict/levenshtein.ts` — banded OSA Damerau-Levenshtein with early exit, Thai homophone cost classes (DATA §5.3); exhaustive small-alphabet unit tests (correct distances vs brute-force reference).
+- [x] **3.5** `src/engine/dict/segmenter.ts` — maximal matching + DP per DATA §4.1: chunk pre-tokenizer, DP costs, unknown-span chaining, `ำ` normalization (§3.5), LRU cache; golden vectors L4 green.
+- [x] **3.6** `src/engine/dict/spell.ts` — pipeline DATA §5.1: typos short-circuit (L0), `edits1` with Thai tone-mark/saraAm edit classes and weights (§5.2), pruned `edits2` with prefix-trie shortlist, frequency scoring, confidence sigmoid (§5.4); golden vectors L5 green incl. user_dict suppression.
+- [x] **3.7** `scripts/build-typos.mjs` + seed ≥ 100 curated entries in `src/data/typos.json` (schema-enforced: wrong∉dict, right∈dict, class enum — DATA §3.3); grow to ≥ 500 target backlog note.
+- [x] **3.8** `src/engine/dict/user-dict.ts` — in-memory mirror of `tfx:user_dict`, `chrome.storage.onChanged` invalidation; words respected by both spell + layout passes (DATA §3.4).
+- [x] **3.9** `src/engine/engine-facade.ts` — `check(text, ctx) → Issue[]` composing segmenter → spell → advisory stubs; delta-mode recheck of changed chunks only (ARCH §4.3, DATA §4.2 flag rules); ensure zero DOM/chrome imports (boundary test).
+- [x] **3.10** Swap Phase 2's stub dictionary validation to the real segmenter scoring; re-run converter vectors (L2) — expect `สวัสดี`/`แก้ว` accepts and reject-cases to stay rejected.
+- [x] **3.11** Perf: spell pass on 2,000-char realistic Thai paragraph ≤ 80 ms p95; full keystroke-to-issues pipeline ≤ 300 ms p95 incl. 220 ms debounce (ARCH §6.1); long-task chunking per DATA §4.1 note. Paste performance panel output.
+- [x] **3.12** Memory check: steady-state heap ≤ 60 MB with dictionary loaded in a long fixture session (ARCH §6.2); document heap snapshot numbers in task report.
 
 ---
 
