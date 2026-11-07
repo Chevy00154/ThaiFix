@@ -1,1 +1,87 @@
-/* Placeholder — implemented in task 4.2 (see .docs/6_TASKS.md). Tokens spec: .docs/3_UX_FLOW.md §9 */
+/*
+ * ThaiFix overlay styles — tasks 4.1 (structure) / 4.2 (theme plumbing).
+ * Normative palette: 3_UX_FLOW.md §9. Loaded INTO the shadow root as a string
+ * (esbuild '.css': 'text' loader) — never injected into the host page.
+ * Everything resets via `:host { all: initial }` so site CSS cannot reach in.
+ */
+
+:host {
+  all: initial;
+  /* §9 design tokens */
+  --tfx-font: system-ui, 'Noto Sans Thai', 'Leelawadee UI', sans-serif;
+  --tfx-bg: #ffffff;
+  --tfx-bg-dark: #1f2937;
+  --tfx-fg: #111827;
+  --tfx-fg-dark: #f9fafb;
+  --tfx-border: #e5e7eb;
+  --tfx-border-dark: #374151;
+  --tfx-radius: 10px;
+  --tfx-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
+  --tfx-c-layout: #2563eb;
+  --tfx-c-layout-dark: #60a5fa;
+  --tfx-c-spell: #dc2626;
+  --tfx-c-spell-dark: #f87171;
+  --tfx-c-advisory: #059669;
+  --tfx-c-advisory-dark: #34d399;
+  --tfx-z: 2147483646;
+  --tfx-dwell: 150ms;
+
+  /* host frame (UX §4.1): fixed, top-left origin, above the page, click-through */
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  z-index: var(--tfx-z);
+  pointer-events: none;
+  font-family: var(--tfx-font);
+  line-height: 1.5;
+}
+
+:host([data-theme='dark']) {
+  --tfx-bg: var(--tfx-bg-dark);
+  --tfx-fg: var(--tfx-fg-dark);
+  --tfx-border: var(--tfx-border-dark);
+  --tfx-c-layout: var(--tfx-c-layout-dark);
+  --tfx-c-spell: var(--tfx-c-spell-dark);
+  --tfx-c-advisory: var(--tfx-c-advisory-dark);
+}
+
+.tfx-mirror-layer,
+.tfx-card-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Mirror ghost (task 4.4 fills geometry): replicates field text metrics off-screen-crowd */
+.tfx-ghost {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  top: 0;
+  left: 0;
+}
+
+/* Suggestion card base (task 4.5 fills anatomy): pointer-events only while open */
+.tfx-card {
+  position: absolute;
+  pointer-events: auto;
+  background: var(--tfx-bg);
+  color: var(--tfx-fg);
+  border: 1px solid var(--tfx-border);
+  border-radius: var(--tfx-radius);
+  box-shadow: var(--tfx-shadow);
+  font-size: 14px;
+  max-width: min(320px, 90vw);
+  padding: 10px 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tfx-card {
+    transition: none;
+  }
+}

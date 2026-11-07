@@ -20,6 +20,7 @@ import { STORAGE_KEYS } from '../shared/settings.ts';
 import { startFieldMonitoring, type MonitoredField } from './field-monitor.ts';
 import { suggestionStore } from './suggestion-store.ts';
 import { replaceInContentEditable, replaceInControl } from './replacement.ts';
+import { ensureOverlay } from './overlay/overlay-host.ts';
 
 /** True while the page is considered hostile/failed — all work is skipped. */
 let disabled = false;
@@ -106,6 +107,10 @@ function onFieldInput(field: ActiveField): void {
 }
 
 function init(): void {
+  // Shadow overlay host (task 4.1) — one per frame; highlights and cards
+  // render into its layers from tasks 4.3/4.5 onward.
+  const overlay = ensureOverlay();
+  if (overlay === null) log.debug('overlay unavailable');
   // Delegated lifecycle via field-monitor (3_UX_FLOW.md §2): focus tracking,
   // IME guard, throttled quick-path trigger — one listener set per frame.
   startFieldMonitoring({

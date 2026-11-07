@@ -60,6 +60,9 @@ const common = {
   sourcemap: isDev ? 'inline' : false,
   minify: !isDev,
   define: { 'process.env.NODE_ENV': JSON.stringify(isDev ? 'development' : 'production') },
+  // Shadow-root styles import as strings (overlay-host inlines them) — the
+  // CSS must never become a page-loadable <link> (PRD G1, UX §4.1).
+  loader: { '.css': 'text' },
   logLevel: 'info',
   plugins: [copyStatic],
 };
