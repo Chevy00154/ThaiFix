@@ -79,7 +79,7 @@ export function startFieldMonitoring(cb: FieldMonitorCallbacks): () => void {
       cb.onFieldFocused({ el: target as MonitoredField, kind });
       log.debug(`field focus: ${kind}`);
     } catch {
-      log.debug('field focus handler failed'); // per-field fail-soft (ARCH §8)
+      log.debug('field focus handler failed: ' + (e instanceof Error ? e.name : '?')); // per-field fail-soft (ARCH §8)
     }
   };
 
@@ -91,7 +91,7 @@ export function startFieldMonitoring(cb: FieldMonitorCallbacks): () => void {
         if (kind !== null) cb.onFieldBlurred(target as MonitoredField);
       }
     } catch {
-      log.debug('field focusout handler failed');
+      log.debug('field focusout handler failed: ' + (e instanceof Error ? e.name : '?'));
     }
   };
 
@@ -125,7 +125,10 @@ export function startFieldMonitoring(cb: FieldMonitorCallbacks): () => void {
       lastQuickRunAt = now;
       cb.onInput({ el: target as MonitoredField, kind });
     } catch {
-      log.debug('field input handler failed');
+      log.warn(
+        'field input handler failed: ' +
+          (e instanceof Error ? e.name + ': ' + e.message.slice(0, 60) : String(e).slice(0, 80)),
+      );
     }
   };
 

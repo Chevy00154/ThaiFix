@@ -11,6 +11,7 @@
  */
 import { log } from '../shared/log.ts';
 import { isMsg } from '../shared/messages.ts';
+import type { Issue } from '../shared/types.ts';
 import { convertLayout, quickPathIssues } from '../engine/layout/converter.ts';
 import { createEngineValidation } from '../engine/layout/validation.ts';
 import { loadDict, loadEnDict } from '../engine/dict/dict-loader.ts';
@@ -20,7 +21,9 @@ import { STORAGE_KEYS } from '../shared/settings.ts';
 import { startFieldMonitoring, type MonitoredField } from './field-monitor.ts';
 import { suggestionStore } from './suggestion-store.ts';
 import { replaceInContentEditable, replaceInControl } from './replacement.ts';
-import { ensureOverlay } from './overlay/overlay-host.ts';
+import { ensureOverlay, type OverlayHost } from './overlay/overlay-host.ts';
+import { clearCeIssues, renderCeIssues } from './overlay/highlight.ts';
+import { clearControlIssues, renderControlIssues } from './overlay/mirror.ts';
 
 /** True while the page is considered hostile/failed — all work is skipped. */
 let disabled = false;
@@ -31,6 +34,7 @@ type ActiveField = {
 };
 
 let activeField: ActiveField | null = null;
+let overlayHost: OverlayHost | null = null;
 
 // Real dictionaries + user-dict mirror (task 3.10): the converter scores
 // against the shipped 25k dictionary via the segmenter; user words join the
@@ -103,14 +107,43 @@ function onFieldInput(field: ActiveField): void {
   const text = extractText(field);
   const issues = quickPathIssues(text, LAYOUT_DEFAULT, { validation });
   suggestionStore.setIssues(field.el, issues);
+  renderFieldIssues(field, issues);
   log.debug('quick-path staged issues', issues.length);
+}
+
+/** Render staged issues through the overlay path matching the field kind. */
+function renderFieldIssues(field: ActiveField, issues: Issue[]): void {
+  if (overlayHost === null) return;
+  if (field.kind === 'contenteditable') {
+    renderCeIssues(field.el, issues);
+    return;
+  }
+  if (field.el instanceof HTMLInputElement || field.el instanceof HTMLTextAreaElement) {
+    renderControlIssues(overlayHost, field.el, issues);
+  }
+}
+
+function clearFieldIssues(field: ActiveField): void {
+  if (overlayHost === null) return;
+  if (field.kind === 'contenteditable') {
+    clearCeIssues(field.el);
+    return;
+  }
+  if (field.el instanceof HTMLInputElement || field.el instanceof HTMLTextAreaElement) {
+    clearControlIssues(overlayHost, field.el);
+  }
 }
 
 function init(): void {
   // Shadow overlay host (task 4.1) — one per frame; highlights and cards
   // render into its layers from tasks 4.3/4.5 onward.
   const overlay = ensureOverlay();
-  if (overlay === null) log.debug('overlay unavailable');
+  if (overlay === null) {
+    log.debug('overlay unavailable');
+    overlayHost = null;
+  } else {
+    overlayHost = overlay;
+  }
   // Delegated lifecycle via field-monitor (3_UX_FLOW.md §2): focus tracking,
   // IME guard, throttled quick-path trigger — one listener set per frame.
   startFieldMonitoring({
@@ -118,7 +151,10 @@ function init(): void {
       activeField = { el: f.el, kind: f.kind };
     },
     onFieldBlurred: (el) => {
-      if (activeField !== null && activeField.el === el) activeField = null;
+      if (activeField !== null && activeField.el === el) {
+        clearFieldIssues(activeField); // highlights die with the field (UX §11)
+        activeField = null;
+      }
       suggestionStore.clear(el); // PRD G3: per-field state dies on blur
     },
     onInput: (f) => {
@@ -162,7 +198,8 @@ function init(): void {
 
 try {
   init();
-} catch {
+} catch (err) {
   disabled = true;
-  log.error('disabled on this page'); // static string only; never retry (ARCH §8)
+  // error NAME only (Rule 3-safe); never the message/stack which may embed page state
+  log.error('disabled on this page: ' + (err instanceof Error ? err.name : 'unknown'));
 }

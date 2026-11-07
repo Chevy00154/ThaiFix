@@ -85,3 +85,22 @@
     transition: none;
   }
 }
+
+/* ── Mirror squiggles (task 4.4) ───────────────────────────────────────────
+   Geometry from mirror.ts (viewport coords); background = inline SVG wave per
+   type, theme-aware via [data-dark] set at render. pointer-events on: hit
+   testing opens the card (§4.6 wiring). */
+.tfx-squiggle {
+  position: absolute;
+  height: 3px;
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* ── ::highlight() page-context rules (task 4.3) ───────────────────────────
+   NOTE: these are ALSO injected into document.head by highlight.ts (as
+   <style data-tfx="highlights">) — shadow rules cannot reach page text, and
+   static colors are required because highlight pseudos resolve against the
+   page element context, not our shadow tokens. Single source: highlight.ts. */

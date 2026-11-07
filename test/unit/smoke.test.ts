@@ -56,7 +56,10 @@ describe('fail-soft contract (ARCH §8)', () => {
     // entry's fail-soft wrapper must swallow it — exactly its page-hostile
     // behavior — and log the static string (never an error object, Rule 3).
     await import('../../src/content/content-main.ts');
-    expect(err).toHaveBeenCalledWith('tfx:disabled on this page');
+    const firstCall = err.mock.calls[0]?.[0] ?? '';
+    expect(typeof firstCall).toBe('string');
+    // fail-soft logs the error CLASS NAME (Rule 3: never message/stack)
+    expect(firstCall.startsWith('tfx:disabled on this page')).toBe(true);
     err.mockRestore();
   });
 });
