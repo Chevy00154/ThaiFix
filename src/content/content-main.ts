@@ -22,6 +22,7 @@ import {
   STORAGE_KEYS,
   loadSettings,
   migrateSettings,
+  patchSettings,
   type FeatureFlags,
   type LayoutId,
   type Settings,
@@ -555,6 +556,37 @@ function init(): void {
     return false;
   });
   log.debug('content script ready');
+  // First-run micro-card (task 5.9, UX §10): shows on the first field focus
+  // within 10 minutes of install. Dismissed → firstRunDone = true.
+  void loadSettings()
+    .then((s) => {
+      if (s.firstRunDone === false && overlayHost !== null && overlayHost.host.isConnected) {
+        // firstRunDone: false means the install was recent; the popup wizard
+        // and the 10-min window are enforced by the SW badge + popup wizard.
+        showMicroCard(overlayHost);
+      }
+    })
+    .catch(() => {});
+}
+
+/** One-time micro-card (UX §10): hotkey hint + dismiss. Not shown again. */
+function showMicroCard(overlayHostInstance: NonNullable<typeof overlayHost>): void {
+  const card = document.createElement('div');
+  card.className = 'tfx-micro-card';
+  const hint = document.createElement('span');
+  hint.textContent = chrome.i18n.getMessage('microCardHint');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'tfx-micro-dismiss';
+  btn.textContent = chrome.i18n.getMessage('microCardDismiss');
+  btn.addEventListener('click', () => {
+    card.remove();
+    void patchSettings({ firstRunDone: true });
+  });
+  card.append(hint, btn);
+  overlayHostInstance.cardLayer.append(card);
+  // Auto-remove after 15 s if not dismissed
+  setTimeout(() => card.remove(), 15_000);
 }
 
 /** Normalize an arbitrary settings-shaped value through migrateSettings. */

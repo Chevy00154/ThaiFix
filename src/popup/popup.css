@@ -144,3 +144,53 @@ select {
   padding: 2px 4px;
   max-width: 11rem;
 }
+
+/* ── First-run wizard (task 5.9, UX §10) ─────────────────────────────────── */
+#wizard {
+  padding: 12px 14px;
+}
+#wizard .wizard-step h2 {
+  font-size: 15px;
+  margin: 0 0 6px;
+}
+#wizard .wizard-step p {
+  font-size: 13px;
+  opacity: 0.8;
+  margin: 0 0 8px;
+}
+#wizard .wizard-step textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: 14px;
+  border: 1px solid var(--tfx-border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: var(--tfx-bg);
+  color: var(--tfx-fg);
+  resize: vertical;
+}
+#wizard .wizard-nav {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  justify-content: flex-end;
+}
+#wizard .wizard-nav .btn {
+  font-family: inherit;
+  font-size: 13px;
+  border: 1px solid var(--tfx-border);
+  border-radius: 6px;
+  padding: 4px 14px;
+  cursor: pointer;
+  background: none;
+  color: var(--tfx-fg);
+}
+#wizard .wizard-nav .btn.primary {
+  background: var(--tfx-accent, #2563eb);
+  border-color: var(--tfx-accent, #2563eb);
+  color: #ffffff;
+}
+#wizard .wizard-nav .btn.skip {
+  opacity: 0.6;
+  margin-right: auto;
+}

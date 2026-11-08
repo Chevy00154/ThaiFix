@@ -178,5 +178,44 @@
   },
   "ariaClose": {
     "message": "ปิด"
+  },
+  "badgeInstalled": {
+    "message": "ThaiFix พร้อมใช้งาน"
+  },
+  "microCardHint": {
+    "message": "พิมพ์ผิดเลย์เอาต์? กด Alt+Shift+K"
+  },
+  "microCardDismiss": {
+    "message": "เข้าใจแล้ว"
+  },
+  "wizardStep1": {
+    "message": "ThaiFix แก้อะไรได้บ้าง"
+  },
+  "wizardStep1Body": {
+    "message": "พิมพ์ภาษาไทยแล้วได้ภาษาอังกฤษ? หรือพิมพ์ผิด? ThaiFix ตรวจจับและแก้ไขให้ทันทีที่คุณพิมพ์"
+  },
+  "wizardStep2": {
+    "message": "ความเป็นส่วนตัว"
+  },
+  "wizardStep2Body": {
+    "message": "ทุกอย่างประมวลผลในเครื่องของคุณ ไม่มีข้อความออกจากเบราว์เซอร์"
+  },
+  "wizardStep3": {
+    "message": "ลองใช้งาน"
+  },
+  "wizardTry": {
+    "message": "พิมพ์ cdh; ในช่องด้านล่าง แล้วดูว่า ThaiFix แก้ให้เป็น แก้ว"
+  },
+  "wizardDone": {
+    "message": "เริ่มใช้งาน"
+  },
+  "wizardSkip": {
+    "message": "ข้าม"
+  },
+  "wizardBack": {
+    "message": "ย้อนกลับ"
+  },
+  "wizardNext": {
+    "message": "ถัดไป"
   }
 }

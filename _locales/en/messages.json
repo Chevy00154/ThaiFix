@@ -178,5 +178,44 @@
   },
   "ariaClose": {
     "message": "Close"
+  },
+  "badgeInstalled": {
+    "message": "ThaiFix is ready"
+  },
+  "microCardHint": {
+    "message": "Wrong layout? Press Alt+Shift+K"
+  },
+  "microCardDismiss": {
+    "message": "Got it"
+  },
+  "wizardStep1": {
+    "message": "What ThaiFix fixes"
+  },
+  "wizardStep1Body": {
+    "message": "Typed Thai but got English? Or misspelled? ThaiFix detects and fixes as you type."
+  },
+  "wizardStep2": {
+    "message": "Privacy"
+  },
+  "wizardStep2Body": {
+    "message": "Everything is processed on your device — no text leaves your browser."
+  },
+  "wizardStep3": {
+    "message": "Try it"
+  },
+  "wizardTry": {
+    "message": "Type cdh; below and watch ThaiFix fix it to แก้ว"
+  },
+  "wizardDone": {
+    "message": "Get started"
+  },
+  "wizardSkip": {
+    "message": "Skip"
+  },
+  "wizardBack": {
+    "message": "Back"
+  },
+  "wizardNext": {
+    "message": "Next"
   }
 }

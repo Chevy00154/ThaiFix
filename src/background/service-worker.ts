@@ -118,6 +118,10 @@ chrome.runtime.onInstalled.addListener((details) => {
       cached = settings;
       setLogDebugEnabled(settings.diagnose);
       await chrome.action.setBadgeBackgroundColor({ color: '#2563EB' }); // --tfx-c-layout
+      // First-run onboarding badge (UX §10): "1" until firstRunDone flips true
+      if (settings.firstRunDone === false) {
+        await chrome.action.setBadgeText({ text: '1' });
+      }
       log.debug('onInstalled done', details.reason === 'install');
     } catch {
       log.error('onInstalled failed');

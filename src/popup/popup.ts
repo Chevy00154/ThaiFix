@@ -7,6 +7,10 @@
  */
 import { msg, type SiteStateResponse } from '../shared/messages.ts';
 import { log } from '../shared/log.ts';
+import { convertLayout } from '../engine/layout/converter.ts';
+import { createEngineValidation } from '../engine/layout/validation.ts';
+import { createSegmenter } from '../engine/dict/segmenter.ts';
+
 import {
   migrateSettings,
   patchSettings,
@@ -153,7 +157,99 @@ function init(): void {
       log.error('theme select failed'),
     );
   });
-  void refresh();
+  void refresh().then(() => void maybeShowWizard());
+}
+
+// ── First-run wizard (task 5.9, UX §10) ────────────────────────────────────
+
+let wizardStep = 0;
+const WIZARD_STEPS = 3;
+
+async function maybeShowWizard(): Promise<void> {
+  const resp: unknown = await chrome.runtime.sendMessage(msg('GET_SETTINGS'));
+  const settings = migrateSettings(
+    resp !== null && typeof resp === 'object' && 'settings' in resp
+      ? (resp as { settings: unknown }).settings
+      : undefined,
+  );
+  if (settings.firstRunDone) return;
+  wizardStep = 1;
+  $<HTMLElement>('wizard').hidden = false;
+  $<HTMLElement>('wizard')
+    .querySelectorAll<HTMLElement>('.wizard-step')
+    .forEach((el) => {
+      el.hidden = el.dataset['step'] !== '1';
+    });
+  // regular controls hidden while the wizard is open
+  for (const section of document.querySelectorAll<HTMLElement>(
+    'main > .row, main > .site, main > .features, main > .selects',
+  )) {
+    section.hidden = true;
+  }
+  const nextBtn = $<HTMLButtonElement>('wizard-next');
+  nextBtn.textContent = t('wizardNext');
+  nextBtn.hidden = false;
+  $<HTMLButtonElement>('wizard-back').hidden = true;
+  $<HTMLButtonElement>('wizard-skip').hidden = false;
+  // demo textarea: real quick-path runs inside the popup
+  const demo = $<HTMLTextAreaElement>('wizard-demo');
+  demo.value = 'cdh;';
+  demo.addEventListener('input', () => {
+    // feed through the converter for the demo
+    try {
+      const result = convertLayout(demo.value, 'qwerty', 'kedmanee', {
+        validation: createEngineValidation({
+          segmenter: createSegmenter({ dict: new Map([['\u0E41\u0E01\u0E49\u0E27', 999]]) }),
+          enDict: new Set(['ok']),
+        }),
+      });
+      if (result !== null && result.runs.length > 0) {
+        demo.value = result.runs[0]!.converted;
+      }
+    } catch {
+      // demo only — silent
+    }
+  });
+  nextBtn.addEventListener('click', () => {
+    if (wizardStep < WIZARD_STEPS) {
+      wizardStep += 1;
+      showWizardStep(wizardStep);
+    } else {
+      void finishWizard();
+    }
+  });
+  $<HTMLButtonElement>('wizard-back').addEventListener('click', () => {
+    if (wizardStep > 1) {
+      wizardStep -= 1;
+      showWizardStep(wizardStep);
+    }
+  });
+  $<HTMLButtonElement>('wizard-skip').addEventListener('click', () => void finishWizard());
+}
+
+function showWizardStep(step: number): void {
+  $<HTMLElement>('wizard')
+    .querySelectorAll<HTMLElement>('.wizard-step')
+    .forEach((el) => {
+      el.hidden = el.dataset['step'] !== String(step);
+    });
+  $<HTMLButtonElement>('wizard-back').hidden = step <= 1;
+  const nextBtn = $<HTMLButtonElement>('wizard-next');
+  nextBtn.textContent = step < WIZARD_STEPS ? t('wizardNext') : t('wizardDone');
+}
+
+async function finishWizard(): Promise<void> {
+  await patchSettings({ firstRunDone: true });
+  $<HTMLElement>('wizard').hidden = true;
+  for (const section of document.querySelectorAll<HTMLElement>(
+    'main > .row, main > .site, main > .features, main > .selects',
+  )) {
+    section.hidden = false;
+  }
+  await refresh();
+  // clear the SW badge
+  await chrome.runtime.sendMessage(msg('CONTENT_HEARTBEAT')).catch(() => {});
+  void chrome.action.setBadgeText({ text: '' }).catch(() => {});
 }
 
 try {

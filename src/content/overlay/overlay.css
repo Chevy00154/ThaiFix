@@ -263,3 +263,34 @@
     animation: none !important;
   }
 }
+
+/* ── First-run micro-card (task 5.9, UX §10) ─────────────────────────────── */
+.tfx-micro-card {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: var(--tfx-bg, #ffffff);
+  color: var(--tfx-fg, #111827);
+  border: 1px solid var(--tfx-border, #e5e7eb);
+  border-left: 3px solid var(--tfx-accent, #2563eb);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
+  pointer-events: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  z-index: 1;
+}
+.tfx-micro-dismiss {
+  font-family: inherit;
+  font-size: 12px;
+  border: 1px solid var(--tfx-border);
+  border-radius: 6px;
+  background: none;
+  color: var(--tfx-accent, #2563eb);
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 2px 8px;
+}

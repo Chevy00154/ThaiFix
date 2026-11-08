@@ -13,7 +13,29 @@
       <h1 data-i18n="extName"></h1>
     </header>
 
-    <main>
+    <!-- First-run wizard (task 5.9, UX §10): shown when firstRunDone is false -->
+    <div id="wizard" hidden>
+      <div class="wizard-step" data-step="1">
+        <h2 data-i18n="wizardStep1"></h2>
+        <p data-i18n="wizardStep1Body"></p>
+      </div>
+      <div class="wizard-step" data-step="2" hidden>
+        <h2 data-i18n="wizardStep2"></h2>
+        <p data-i18n="wizardStep2Body"></p>
+      </div>
+      <div class="wizard-step" data-step="3" hidden>
+        <h2 data-i18n="wizardStep3"></h2>
+        <p data-i18n="wizardTry"></p>
+        <textarea id="wizard-demo" rows="2" style="width: 100%; margin-top: 6px"></textarea>
+      </div>
+      <div class="wizard-nav">
+        <button type="button" id="wizard-back" class="btn" hidden data-i18n="wizardBack"></button>
+        <button type="button" id="wizard-next" class="btn primary"></button>
+        <button type="button" id="wizard-skip" class="btn skip" data-i18n="wizardSkip"></button>
+      </div>
+    </div>
+
+    <main hidden>
       <label class="row master">
         <input type="checkbox" id="master-toggle" />
         <span>
