@@ -65,6 +65,7 @@ export function startFieldMonitoring(cb: FieldMonitorCallbacks): () => void {
   let suspended = false;
   let composeTimer: number | undefined;
   let lastQuickRunAt = 0;
+  let lastActiveField: { el: MonitoredField; kind: FieldKind } | null = null;
 
   const onFocusIn = (e: FocusEvent): void => {
     try {
@@ -77,6 +78,7 @@ export function startFieldMonitoring(cb: FieldMonitorCallbacks): () => void {
         return;
       }
       cb.onFieldFocused({ el: target as MonitoredField, kind });
+      lastActiveField = { el: target as MonitoredField, kind };
       log.debug(`field focus: ${kind}`);
     } catch {
       log.debug('field focus handler failed: ' + (e instanceof Error ? e.name : '?')); // per-field fail-soft (ARCH §8)
@@ -88,7 +90,10 @@ export function startFieldMonitoring(cb: FieldMonitorCallbacks): () => void {
       const target = e.composedPath()[0];
       if (target instanceof Element) {
         const kind = classifyField(target);
-        if (kind !== null) cb.onFieldBlurred(target as MonitoredField);
+        if (kind !== null) {
+          cb.onFieldBlurred(target as MonitoredField);
+          if (lastActiveField !== null && lastActiveField.el === target) lastActiveField = null;
+        }
       }
     } catch {
       log.debug('field focusout handler failed: ' + (e instanceof Error ? e.name : '?'));
@@ -105,12 +110,17 @@ export function startFieldMonitoring(cb: FieldMonitorCallbacks): () => void {
   };
 
   const onCompositionEnd = (): void => {
-    // UX §2: resume analysis only after 300 ms of composition quiet.
+    // UX §2: resume analysis only after 300 ms of composition quiet — and the
+    // resume RE-ANALYZES the field: the composition result text was skipped
+    // while suspended, so the quiet timer must trigger the pipeline on it.
     if (composeTimer !== undefined) clearTimeout(composeTimer);
     composeTimer = setTimeout(() => {
       suspended = false;
       composeTimer = undefined;
-      log.debug('composition: resumed');
+      if (lastActiveField !== null) {
+        log.debug('composition: resumed — re-analyzing');
+        cb.onInput({ el: lastActiveField.el, kind: lastActiveField.kind });
+      }
     }, COMPOSE_QUIET_MS) as unknown as number;
   };
 
