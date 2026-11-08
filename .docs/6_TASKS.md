@@ -106,16 +106,16 @@ choose layout, manage their dictionary, and understand the privacy promise.
 **Exit criteria:** every setting round-trips to content scripts live (no reload needed); options
 flows work; locales complete; manual QA checklist of Phase 5 passes.
 
-- [ ] **5.1** Popup final UI: master toggle, per-site toggle (with current host display), feature toggles (layout/spell/advisory), layout select (Kedmanee/Pattachote), theme control, badge + "fixes this session" counter (local stats only) (PRD F5, ARCH §4.2).
-- [ ] **5.2** Live settings push: `SETTINGS_UPDATED` broadcast → content script hot-apply (listeners on/off, layout swap, theme swap) without page reload; verify on fixture.
-- [ ] **5.3** Site overrides UX: popup quick-toggle writes `siteOverrides`; blocklisted host → content script fully dormant; Google Docs host → unsupported banner (UX §11).
-- [ ] **5.4** Options — User Dictionary manager: list/add/remove `tfx:user_dict`, JSON import/export via file picker (explicit user action only, DATA §3.4), empty/validation states.
-- [ ] **5.5** Options — General: hotkey reference table (with `chrome://extensions/shortcuts` deep link), layout choice, theme, diagnose-mode toggle (enables perf marks, ARCH §6.4).
-- [ ] **5.6** Options — Privacy tab: render PRD §7.3 copy verbatim (TH+EN), link `PRIVACY.md`, permission justification list (G4) shown to the user.
-- [ ] **5.7** Options — Diagnostics export: local `tfx:stats` + perf marks → user-initiated JSON download (no auto telemetry, PRD §9); clear-data button.
-- [ ] **5.8** i18n sweep: every popup/options/card string through `_locales/th|en`; Thai copy review for tone (persona-appropriate, PRD §3); screenshot both locales.
-- [ ] **5.9** First-run flow: badge `1` after install → one-time micro-card on first field focus (10-min window) → popup wizard 3 steps with live demo textarea (`cdh;` pre-filled) (UX §10).
-- [ ] **5.10** Popup/options unit tests (Vitest + jsdom or component tests) for settings round-trip, import/export validation, and override precedence (global vs site).
+- [x] **5.1** Popup final UI: master toggle, per-site toggle (with current host display), feature toggles (layout/spell/advisory), layout select (Kedmanee/Pattachote), theme control, badge + "fixes this session" counter (local stats only) (PRD F5, ARCH §4.2).
+- [x] **5.2** Live settings push: `SETTINGS_UPDATED` broadcast → content script hot-apply (listeners on/off, layout swap, theme swap) without page reload; verify on fixture.
+- [x] **5.3** Site overrides UX: popup quick-toggle writes `siteOverrides`; blocklisted host → content script fully dormant; Google Docs host → unsupported banner (UX §11).
+- [x] **5.4** Options — User Dictionary manager: list/add/remove `tfx:user_dict`, JSON import/export via file picker (explicit user action only, DATA §3.4), empty/validation states.
+- [x] **5.5** Options — General: hotkey reference table (with `chrome://extensions/shortcuts` deep link), layout choice, theme, diagnose-mode toggle (enables perf marks, ARCH §6.4).
+- [x] **5.6** Options — Privacy tab: render PRD §7.3 copy verbatim (TH+EN), link `PRIVACY.md`, permission justification list (G4) shown to the user.
+- [x] **5.7** Options — Diagnostics export: local `tfx:stats` + perf marks → user-initiated JSON download (no auto telemetry, PRD §9); clear-data button.
+- [x] **5.8** i18n sweep: every popup/options/card string through `_locales/th|en`; Thai copy review for tone (persona-appropriate, PRD §3); screenshot both locales.
+- [x] **5.9** First-run flow: badge `1` after install → one-time micro-card on first field focus (10-min window) → popup wizard 3 steps with live demo textarea (`cdh;` pre-filled) (UX §10).
+- [x] **5.10** Popup/options unit tests (Vitest + jsdom or component tests) for settings round-trip, import/export validation, and override precedence (global vs site).
 
 ---
 
