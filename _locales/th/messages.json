@@ -136,5 +136,47 @@
   },
   "diagHint": {
     "message": "การวินิจฉัยไม่มีข้อความของคุณ — เฉพาะตัวเลขและการตั้งค่า"
+  },
+  "cardLabelLayout": {
+    "message": "แก้เลย์เอาต์คีย์บอร์ด"
+  },
+  "cardLabelSpell": {
+    "message": "แก้คำสะกด"
+  },
+  "cardLabelAdvisory": {
+    "message": "คำแนะนำรูปแบบ"
+  },
+  "chipSure": {
+    "message": "แน่ใจ"
+  },
+  "chipLikely": {
+    "message": "น่าจะ"
+  },
+  "chipGuess": {
+    "message": "เดา"
+  },
+  "cardApply": {
+    "message": "ใช้คำนี้"
+  },
+  "cardIgnore": {
+    "message": "เพิกเฉย"
+  },
+  "cardDict": {
+    "message": "เพิ่มในพจนานุกรม"
+  },
+  "cardFoot": {
+    "message": "Tab ใช้คำที่เลือก · Esc ปิด"
+  },
+  "srAnnounce": {
+    "message": "พบข้อผิดพลาด$CLASS$ $ORIGINAL$ — กด Enter เพื่อแก้"
+  },
+  "toastApplied": {
+    "message": "แก้แล้ว — Ctrl+Z เพื่อย้อน"
+  },
+  "dictAddPlaceholder": {
+    "message": "เพิ่มคำ…"
+  },
+  "ariaClose": {
+    "message": "ปิด"
   }
 }

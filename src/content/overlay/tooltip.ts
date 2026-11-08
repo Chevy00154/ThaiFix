@@ -56,17 +56,28 @@ export function computeCardPosition(
   return { left, top, flipped };
 }
 
-/** UI strings (Thai-first; moves to _locales in the 5.8 i18n sweep). */
-const CLASS_LABEL: Record<IssueType, string> = {
-  layout: 'แก้เลย์เอาต์คีย์บอร์ด',
-  spell: 'แก้คำสะกด',
-  advisory: 'คำแนะนำรูปแบบ',
-};
+/** UI strings via chrome.i18n (task 5.8 sweep — was hardcoded Thai in 4.5).
+ *  t() guards chrome absence so the module is importable in Node tests. */
+function t(name: string): string {
+  if (typeof chrome === 'undefined' || chrome.i18n === undefined) return name;
+  const s = chrome.i18n.getMessage(name);
+  return s.length > 0 ? s : name;
+}
+
+function classLabel(type: IssueType): string {
+  return t(
+    type === 'layout'
+      ? 'cardLabelLayout'
+      : type === 'spell'
+        ? 'cardLabelSpell'
+        : 'cardLabelAdvisory',
+  );
+}
 
 function chipFor(confidence: number): { label: string; band: string } {
-  if (confidence >= 0.85) return { label: 'แน่ใจ', band: 'sure' };
-  if (confidence >= 0.6) return { label: 'น่าจะ', band: 'likely' };
-  return { label: 'เดา', band: 'guess' };
+  if (confidence >= 0.85) return { label: t('chipSure'), band: 'sure' };
+  if (confidence >= 0.6) return { label: t('chipLikely'), band: 'likely' };
+  return { label: t('chipGuess'), band: 'guess' };
 }
 
 export interface CardCallbacks {
@@ -120,7 +131,7 @@ export class SuggestionCard {
     // visible card, nothing stored or transmitted (Rule 3).
     const sr = document.createElement('span');
     sr.className = 'tfx-sr-only';
-    sr.textContent = `พบข้อผิดพลาด${CLASS_LABEL[issue.type]}: ${issue.original} — กด Enter เพื่อแก้`;
+    sr.textContent = chrome.i18n.getMessage('srAnnounce', [classLabel(issue.type), issue.original]);
 
     // head: class label + confidence chip + close
     const head = document.createElement('div');
@@ -129,7 +140,7 @@ export class SuggestionCard {
     dot.className = 'tfx-dot';
     const label = document.createElement('span');
     label.className = 'tfx-card-class';
-    label.textContent = CLASS_LABEL[issue.type];
+    label.textContent = classLabel(issue.type);
     const chip = document.createElement('span');
     const { label: chipLabel, band } = chipFor(issue.confidence);
     chip.className = `tfx-chip tfx-chip-${band}`;
@@ -138,7 +149,7 @@ export class SuggestionCard {
     closeBtn.className = 'tfx-close';
     closeBtn.type = 'button';
     closeBtn.textContent = '✕';
-    closeBtn.setAttribute('aria-label', 'ปิด');
+    closeBtn.setAttribute('aria-label', t('ariaClose'));
     closeBtn.addEventListener('click', () => this.#callbacks.onClose());
     head.append(dot, label, chip, closeBtn);
 
@@ -172,24 +183,24 @@ export class SuggestionCard {
     const applyBtn = document.createElement('button');
     applyBtn.type = 'button';
     applyBtn.className = 'tfx-act tfx-act-apply';
-    applyBtn.textContent = 'ใช้คำนี้';
+    applyBtn.textContent = t('cardApply');
     applyBtn.addEventListener('click', () => this.#callbacks.onApply(this.#selectedText()));
     const ignoreBtn = document.createElement('button');
     ignoreBtn.type = 'button';
     ignoreBtn.className = 'tfx-act';
-    ignoreBtn.textContent = 'เพิกเฉย';
+    ignoreBtn.textContent = t('cardIgnore');
     ignoreBtn.addEventListener('click', () => this.#callbacks.onIgnore());
     const dictBtn = document.createElement('button');
     dictBtn.type = 'button';
     dictBtn.className = 'tfx-act';
-    dictBtn.textContent = 'เพิ่มในพจนานุกรม';
+    dictBtn.textContent = t('cardDict');
     dictBtn.addEventListener('click', () => this.#callbacks.onAddToDict());
     actions.append(applyBtn, ignoreBtn, dictBtn);
 
     // footer hints
     const foot = document.createElement('div');
     foot.className = 'tfx-card-foot';
-    foot.textContent = 'Tab ใช้คำที่เลือก · Esc ปิด';
+    foot.textContent = t('cardFoot');
 
     el.append(sr, head, main);
     if (issue.alternates.length > 0) el.append(alts);

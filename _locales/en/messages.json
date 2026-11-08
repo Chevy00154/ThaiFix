@@ -136,5 +136,47 @@
   },
   "diagHint": {
     "message": "Diagnostics contain no user text — only counters and settings."
+  },
+  "cardLabelLayout": {
+    "message": "Fix keyboard layout"
+  },
+  "cardLabelSpell": {
+    "message": "Fix spelling"
+  },
+  "cardLabelAdvisory": {
+    "message": "Formatting advisory"
+  },
+  "chipSure": {
+    "message": "Sure"
+  },
+  "chipLikely": {
+    "message": "Likely"
+  },
+  "chipGuess": {
+    "message": "Guess"
+  },
+  "cardApply": {
+    "message": "Apply"
+  },
+  "cardIgnore": {
+    "message": "Ignore"
+  },
+  "cardDict": {
+    "message": "Add to dictionary"
+  },
+  "cardFoot": {
+    "message": "Tab to select · Esc to dismiss"
+  },
+  "srAnnounce": {
+    "message": "Found $CLASS$ $ORIGINAL$ — press Enter to fix"
+  },
+  "toastApplied": {
+    "message": "Fixed — Ctrl+Z to undo"
+  },
+  "dictAddPlaceholder": {
+    "message": "Add a word…"
+  },
+  "ariaClose": {
+    "message": "Close"
   }
 }

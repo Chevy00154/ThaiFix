@@ -282,7 +282,7 @@ function showToast(field: ActiveField, fixStart: number): void {
   const toast = document.createElement('div');
   toast.className = 'tfx-toast';
   toast.setAttribute('role', 'status');
-  toast.textContent = 'แก้แล้ว — Ctrl+Z เพื่อย้อน';
+  toast.textContent = chrome.i18n.getMessage('toastApplied');
   overlayHost.cardLayer.append(toast);
   const fieldRect = field.el.getBoundingClientRect();
   toast.style.left = `${Math.round(fieldRect.left)}px`;
