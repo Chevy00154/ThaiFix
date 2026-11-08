@@ -234,3 +234,27 @@
   box-shadow: var(--tfx-shadow, 0 4px 16px rgb(0 0 0 / 0.18));
   pointer-events: none;
 }
+
+/* ── Accessibility (task 4.8) ─────────────────────────────────────────────── */
+.tfx-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* UX §11: honors prefers-reduced-motion — no transitions/animations anywhere */
+@media (prefers-reduced-motion: reduce) {
+  .tfx-card,
+  .tfx-card *,
+  .tfx-toast,
+  .tfx-squiggle {
+    transition: none !important;
+    animation: none !important;
+  }
+}

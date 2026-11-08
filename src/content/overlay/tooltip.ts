@@ -115,6 +115,13 @@ export class SuggestionCard {
     el.setAttribute('role', 'status');
     el.setAttribute('aria-live', 'polite');
 
+    // Screen-reader announcement (UX §4.4): the exact §4.4 copy. This text is
+    // rendered to the user's OWN screen reader — same visibility as the
+    // visible card, nothing stored or transmitted (Rule 3).
+    const sr = document.createElement('span');
+    sr.className = 'tfx-sr-only';
+    sr.textContent = `พบข้อผิดพลาด${CLASS_LABEL[issue.type]}: ${issue.original} — กด Enter เพื่อแก้`;
+
     // head: class label + confidence chip + close
     const head = document.createElement('div');
     head.className = 'tfx-card-head';
@@ -184,7 +191,7 @@ export class SuggestionCard {
     foot.className = 'tfx-card-foot';
     foot.textContent = 'Tab ใช้คำที่เลือก · Esc ปิด';
 
-    el.append(head, main);
+    el.append(sr, head, main);
     if (issue.alternates.length > 0) el.append(alts);
     el.append(actions, foot);
 
