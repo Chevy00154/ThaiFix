@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- Fixture: nested shadow roots + CE inside closed/open widgets (task 4.9).
+     The field lives INSIDE an open shadow root — reached via composedPath. -->
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <title>ThaiFix fixture — nested shadow roots</title>
+  </head>
+  <body>
+    <h1>Nested shadow root fixture</h1>
+    <widget-editor></widget-editor>
+    <script>
+      customElements.define(
+        'widget-editor',
+        class extends HTMLElement {
+          connectedCallback() {
+            if (this.shadowRoot !== null) return;
+            const root = this.attachShadow({ mode: 'open' });
+            root.innerHTML =
+              '<div style="border:1px solid #ccc; padding:8px"><div id="inner-ce" contenteditable="true" style="min-height:3rem" data-placeholder="Nested CE"></div></div>';
+          }
+        },
+      );
+    </script>
+  </body>
+</html>

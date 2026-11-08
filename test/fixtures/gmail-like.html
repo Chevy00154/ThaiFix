@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- Fixture: Gmail-like compose — nested containers, high z-index toolbar,
+     aria-label fields, portal-style overlay stack (task 4.9). -->
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <title>ThaiFix fixture — gmail-like</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        margin: 0;
+      }
+      .toolbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 48px;
+        background: #f1f3f4;
+        z-index: 2147483000;
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+      }
+      .compose {
+        margin: 80px auto;
+        width: 32rem;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+        background: #fff;
+        position: relative;
+        z-index: 2147483001;
+      }
+      .compose-head {
+        background: #d93025;
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 8px 8px 0 0;
+      }
+      .compose-body {
+        min-height: 8rem;
+        padding: 12px 16px;
+      }
+      [contenteditable]:empty::before {
+        content: attr(data-placeholder);
+        color: #999;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar"><strong>Z-index war toolbar (2147483000)</strong></div>
+    <div class="compose">
+      <div class="compose-head">New Message</div>
+      <div class="compose-body">
+        <div id="compose-to" contenteditable="true" aria-label="To" data-placeholder="To"></div>
+        <div
+          id="compose-subject"
+          contenteditable="true"
+          aria-label="Subject"
+          data-placeholder="Subject"
+        ></div>
+        <div
+          id="compose-body"
+          contenteditable="true"
+          aria-label="Body"
+          role="textbox"
+          aria-multiline="true"
+          data-placeholder="Write something…"
+        ></div>
+      </div>
+    </div>
+  </body>
+</html>

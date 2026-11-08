@@ -118,6 +118,25 @@ export function ensureOverlay(): OverlayHost | null {
   if (host.parentElement !== document.documentElement) {
     document.documentElement.appendChild(host);
   }
+  // Defense in depth (hostile-CSS fixture, task 4.9): page CSS like
+  // `* { all: unset !important }` beats :host rules (page-important wins over
+  // shadow-important) — critical host geometry re-asserted inline. Layers are
+  // shadow-internal (page `*` can't cross the boundary) and carry their own
+  // fixed positioning + z-index for stacking without the host context.
+  host.style.position = 'fixed';
+  host.style.inset = '0 auto auto 0';
+  host.style.width = '0';
+  host.style.height = '0';
+  host.style.pointerEvents = 'none';
+  host.style.zIndex = '2147483646';
+  mirrorLayer.style.position = 'fixed';
+  mirrorLayer.style.inset = '0';
+  mirrorLayer.style.pointerEvents = 'none';
+  mirrorLayer.style.zIndex = '2147483646';
+  cardLayer.style.position = 'fixed';
+  cardLayer.style.inset = '0';
+  cardLayer.style.pointerEvents = 'none';
+  cardLayer.style.zIndex = '2147483646';
 
   current = {
     host,

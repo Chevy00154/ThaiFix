@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- Fixture: framework-style CONTROLLED input (task 4.9). Simulates React's
+     controlled contract: every change goes through onChange (state), and the
+     framework re-asserts value = state on the next microtask. An extension
+     that writes el.value without a genuine InputEvent gets REVERTED here —
+     exactly the failure mode our Replacement Contract must survive. -->
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <title>ThaiFix fixture — controlled input</title>
+  </head>
+  <body>
+    <h1>Controlled input (framework simulation)</h1>
+    <input id="controlled" type="text" placeholder="type here" />
+    <p>State: <code id="state-out"></code></p>
+    <p>
+      Re-asserts per microtask: the input REVERTS unless the change carried a genuine input event.
+    </p>
+    <script>
+      (function () {
+        var state = '';
+        var el = document.getElementById('controlled');
+        var out = document.getElementById('state-out');
+        el.addEventListener('input', function (e) {
+          state = el.value; // onChange -> setState
+          out.textContent = JSON.stringify(state);
+          // re-render on microtask (React does this after the event loop turn)
+          Promise.resolve().then(function () {
+            if (el.value !== state) {
+              el.value = state; // framework re-asserts the controlled value
+            }
+          });
+        });
+        // periodic re-render (React re-asserts on any state churn)
+        setInterval(function () {
+          if (el.value !== state) {
+            el.value = state;
+          }
+        }, 300);
+      })();
+    </script>
+  </body>
+</html>

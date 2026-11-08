@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- Fixture: hostile CSS (task 4.9) — aggressive resets, z-index wars,
+     transforms that break position:fixed anchoring. The overlay must survive:
+     either its styles hold, or it fail-softs invisibly. -->
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <title>ThaiFix fixture — hostile CSS</title>
+    <style>
+      * {
+        all: unset !important;
+      } /* nukes EVERYTHING incl. host inline-less styles */
+      * {
+        box-sizing: border-box;
+        display: block;
+      }
+      body {
+        transform: translateZ(0);
+      } /* transform ancestor: fixed positioning context change */
+      .war {
+        position: absolute;
+        z-index: 2147483647;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 4px;
+        background: red;
+      }
+      input,
+      textarea {
+        border: 1px solid #333;
+        width: 100%;
+      }
+      h1,
+      p {
+        font-family: sans-serif;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="war">z-index war: 2147483647 (one ABOVE the overlay ceiling)</div>
+    <h1>Hostile CSS fixture</h1>
+    <p>The overlay must stay usable above this page or fail soft.</p>
+    <input id="h-input" type="text" />
+    <textarea id="h-textarea" rows="3"></textarea>
+  </body>
+</html>
