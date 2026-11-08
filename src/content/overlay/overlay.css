@@ -53,10 +53,15 @@
   pointer-events: none;
 }
 
-/* Mirror ghost (task 4.4 fills geometry): replicates field text metrics off-screen-crowd */
+/* Mirror ghost (task 4.4): replicates field text metrics. MUST stay visible
+   (task 4.11 fix): visibility:hidden elements receive no pointer events, so
+   squiggle hover/click would be dead. Text is hidden via transparent colors
+   instead; paintGhost also re-asserts the ghost text is unpaintable. */
 .tfx-ghost {
   position: absolute;
-  visibility: hidden;
+  visibility: visible;
+  color: transparent;
+  caret-color: transparent;
   white-space: pre-wrap;
   word-wrap: break-word;
   margin: 0;

@@ -126,7 +126,10 @@ function render(overlay: OverlayHost, binding: GhostBinding): void {
       el.dataset.type = issue.type;
       el.dataset.idx = String(issues.indexOf(issue));
       const issueRef = issue;
+      const target2 = () => issues.indexOf(issue);
       el.addEventListener('mouseenter', () => {
+        log.warn('sq hover enter: idx=' + target2()); // TEMP: index only
+
         const b = bindings.get(field);
         if (b?.handlers.onIssueHover !== undefined)
           b.handlers.onIssueHover(issueRef, {
@@ -137,6 +140,8 @@ function render(overlay: OverlayHost, binding: GhostBinding): void {
           });
       });
       el.addEventListener('mouseleave', () => {
+        log.warn('sq hover leave'); // TEMP
+
         const b = bindings.get(field);
         if (b?.handlers.onIssueHover !== undefined) b.handlers.onIssueHover(null, null);
       });

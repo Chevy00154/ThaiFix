@@ -259,24 +259,29 @@ function showToast(field: ActiveField, fixStart: number): void {
 
 // ── Hover dwell (task 4.6, UX §5: 150 ms over a squiggle auto-opens) ───────
 let hoverDwell: ReturnType<typeof setTimeout> | undefined;
+let hoverSource: 'ce' | 'mirror' | null = null;
 
 function openCardFromHover(issue: Issue, rect: Rect): void {
   if (activeField === null) return;
   card?.open(rect, issue);
 }
 
-function cancelHoverDwell(): void {
+function cancelHoverDwell(source: 'ce' | 'mirror'): void {
+  if (hoverSource !== source) return; // the other path owns the current dwell
   if (hoverDwell !== undefined) {
     clearTimeout(hoverDwell);
     hoverDwell = undefined;
   }
+  hoverSource = null;
 }
 
-function scheduleHoverDwell(issue: Issue, rect: Rect | null): void {
+function scheduleHoverDwell(issue: Issue, rect: Rect | null, source: 'ce' | 'mirror'): void {
   if (rect === null) return; // invariant: rect accompanies a non-null issue
-  cancelHoverDwell();
+  cancelHoverDwell(source);
+  hoverSource = source;
   hoverDwell = setTimeout(() => {
     hoverDwell = undefined;
+    hoverSource = null;
     openCardFromHover(issue, rect);
   }, 150);
 }
@@ -374,24 +379,25 @@ function init(): void {
     // Highlight ranges (§5). Mirror squiggle hover arrives via MirrorHandlers.
     registerCeHitHandlers({
       onIssueClick: (issue, rect, _field) => {
-        cancelHoverDwell();
+        cancelHoverDwell('ce');
         if (activeField !== null) openCardFor(activeField, issue, rect);
       },
       onIssueHover: (issue, rect) => {
         if (issue === null) {
-          cancelHoverDwell();
+          cancelHoverDwell('ce');
           return;
         }
-        scheduleHoverDwell(issue, rect);
+        scheduleHoverDwell(issue, rect, 'ce');
       },
     });
-    // Mirror squiggle hover (§4.6): same dwell path.
+    // Mirror squiggle hover (§4.6): same dwell path, OWNED separately — the
+    // CE pointermove miss-callback must not cancel a mirror-initiated dwell.
     mirrorHoverHandler = (issue, rect) => {
       if (issue === null) {
-        cancelHoverDwell();
+        cancelHoverDwell('mirror');
         return;
       }
-      scheduleHoverDwell(issue, rect);
+      scheduleHoverDwell(issue, rect, 'mirror');
     };
     // §5 outside-click: close the card unless the click is in the card or the
     // focused field (the hit-test dispatches 'tfx:outside-click' on misses).
