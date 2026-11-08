@@ -1,34 +1,89 @@
 {
-  "extName": { "message": "ThaiFix — แก้พิมพ์ผิดภาษาไทย" },
+  "extName": {
+    "message": "ThaiFix — แก้พิมพ์ผิดภาษาไทย"
+  },
   "extDescription": {
     "message": "แก้คีย์บอร์ดเพี้ยนและพิมพ์ผิดภาษาไทยแบบเรียลไทม์ ประมวลผลในเครื่อง 100%"
   },
-
-  "popupMaster": { "message": "เปิดใช้งาน ThaiFix" },
+  "popupMaster": {
+    "message": "เปิดใช้งาน ThaiFix"
+  },
   "popupMasterHint": {
     "message": "ประมวลผลทั้งหมดในเครื่อง — ไม่มีข้อความหรือการกดปุ่มใดส่งออกจากเบราว์เซอร์"
   },
-  "popupSite": { "message": "ไซต์นี้" },
-  "popupSiteUnavailable": { "message": "ไม่พบช่องพิมพ์ข้อความในแท็บนี้" },
-  "popupStatusActive": { "message": "ทำงานอยู่" },
-  "popupStatusOffSite": { "message": "ปิดในไซต์นี้" },
-  "popupStatusOffGlobal": { "message": "ปิดการใช้งาน" },
-  "popupFeatures": { "message": "คุณสมบัติ (จะเปิดให้ปรับในเร็ว ๆ นี้)" },
-  "popupFeatureLayout": { "message": "แก้เลย์เอาต์คีย์บอร์ด" },
-  "popupFeatureSpell": { "message": "ตรวจคำสะกดผิด" },
-  "popupFeatureAdvisory": { "message": "คำแนะนำรูปแบบ" },
-  "popupSettingsLink": { "message": "ตั้งค่าเพิ่มเติม" },
-
-  "optionsTitle": { "message": "ThaiFix — การตั้งค่า" },
-  "optionsDict": { "message": "พจนานุกรมของฉัน" },
-  "optionsGeneral": { "message": "ทั่วไป" },
-  "optionsPrivacy": { "message": "ความเป็นส่วนตัว" },
-  "optionsDiagnostics": { "message": "การวินิจฉัย" },
-  "optionsTodo5_4": { "message": "(ส่วนนี้จะพร้อมใช้งานในงาน 5.4)" },
-  "optionsTodo5_5": { "message": "(ส่วนนี้จะพร้อมใช้งานในงาน 5.5)" },
-  "optionsTodo5_6": { "message": "(รายละเอียดจะพร้อมใช้งานในงาน 5.6)" },
-  "optionsTodo5_7": { "message": "(ส่วนนี้จะพร้อมใช้งานในงาน 5.7)" },
+  "popupSite": {
+    "message": "ไซต์นี้"
+  },
+  "popupSiteUnavailable": {
+    "message": "ไม่พบช่องพิมพ์ข้อความในแท็บนี้"
+  },
+  "popupStatusActive": {
+    "message": "ทำงานอยู่"
+  },
+  "popupStatusOffSite": {
+    "message": "ปิดในไซต์นี้"
+  },
+  "popupStatusOffGlobal": {
+    "message": "ปิดการใช้งาน"
+  },
+  "popupFeatures": {
+    "message": "คุณสมบัติ (จะเปิดให้ปรับในเร็ว ๆ นี้)"
+  },
+  "popupFeatureLayout": {
+    "message": "แก้เลย์เอาต์คีย์บอร์ด"
+  },
+  "popupFeatureSpell": {
+    "message": "ตรวจคำสะกดผิด"
+  },
+  "popupFeatureAdvisory": {
+    "message": "คำแนะนำรูปแบบ"
+  },
+  "popupSettingsLink": {
+    "message": "ตั้งค่าเพิ่มเติม"
+  },
+  "optionsTitle": {
+    "message": "ThaiFix — การตั้งค่า"
+  },
+  "optionsDict": {
+    "message": "พจนานุกรมของฉัน"
+  },
+  "optionsGeneral": {
+    "message": "ทั่วไป"
+  },
+  "optionsPrivacy": {
+    "message": "ความเป็นส่วนตัว"
+  },
+  "optionsDiagnostics": {
+    "message": "การวินิจฉัย"
+  },
+  "optionsTodo5_4": {
+    "message": "(ส่วนนี้จะพร้อมใช้งานในงาน 5.4)"
+  },
+  "optionsTodo5_5": {
+    "message": "(ส่วนนี้จะพร้อมใช้งานในงาน 5.5)"
+  },
+  "optionsTodo5_6": {
+    "message": "(รายละเอียดจะพร้อมใช้งานในงาน 5.6)"
+  },
+  "optionsTodo5_7": {
+    "message": "(ส่วนนี้จะพร้อมใช้งานในงาน 5.7)"
+  },
   "privacyPromiseTh": {
     "message": "ThaiFix ประมวลผลข้อความทั้งหมดภายในเครื่องของคุณ ไม่มีการส่งข้อความ การกดปุ่ม หรือข้อมูลใดๆ ไปยังเซิร์ฟเวอร์ภายนอก — ตรวจสอบได้จากซอร์สโค้ด"
+  },
+  "popupLayoutSelect": {
+    "message": "ผังคีย์บอร์ด"
+  },
+  "popupTheme": {
+    "message": "ธีม"
+  },
+  "popupThemeAuto": {
+    "message": "ตามระบบ"
+  },
+  "popupThemeLight": {
+    "message": "สว่าง"
+  },
+  "popupThemeDark": {
+    "message": "มืด"
   }
 }

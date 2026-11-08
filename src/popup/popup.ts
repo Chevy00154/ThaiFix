@@ -1,13 +1,19 @@
 /**
- * Popup skeleton — task 1.8 (full UI in task 5.1).
- * Reads settings via GET_SETTINGS + SITE_STATE_QUERY (ARCH §4.2); master
- * toggle persists via shared/settings (ARCH §7) with a best-effort
- * SETTINGS_UPDATED broadcast; per-site toggle goes through SET_SITE_ENABLED
- * so the SW persists + broadcasts it. Counters/UI only — no text, Rule 3.
+ * Popup — task 5.1 (.docs/6_TASKS.md), PRD F5.
+ * Reads settings via GET_SETTINGS + SITE_STATE_QUERY (ARCH §4.2); every
+ * control persists via shared/settings (ARCH §7) with a best-effort
+ * SETTINGS_UPDATED broadcast (content hot-apply lands in task 5.2).
+ * Counters/UI only — no text, Rule 3.
  */
-import { isMsg, msg, type SiteStateResponse } from '../shared/messages.ts';
+import { msg, type SiteStateResponse } from '../shared/messages.ts';
 import { log } from '../shared/log.ts';
-import { migrateSettings, patchSettings, type Settings } from '../shared/settings.ts';
+import {
+  migrateSettings,
+  patchSettings,
+  type LayoutId,
+  type Settings,
+  type ThemeId,
+} from '../shared/settings.ts';
 
 function t(name: string): string {
   const s = chrome.i18n.getMessage(name);
@@ -18,6 +24,11 @@ function fillI18n(): void {
   for (const el of document.querySelectorAll<HTMLElement>('[data-i18n]')) {
     const key = el.dataset['i18n'];
     if (key !== undefined && key.length > 0) el.textContent = t(key);
+  }
+  // select options carry their own data-i18n
+  for (const opt of document.querySelectorAll<HTMLOptionElement>('option[data-i18n]')) {
+    const key = opt.dataset['i18n'];
+    if (key !== undefined && key.length > 0) opt.textContent = t(key);
   }
 }
 
@@ -49,8 +60,12 @@ async function refresh(): Promise<void> {
       : undefined,
   );
 
-  const master = $<HTMLInputElement>('master-toggle');
-  master.checked = settings.enabled;
+  $<HTMLInputElement>('master-toggle').checked = settings.enabled;
+  $<HTMLInputElement>('feature-layout').checked = settings.features.layoutConvert;
+  $<HTMLInputElement>('feature-spell').checked = settings.features.spell;
+  $<HTMLInputElement>('feature-advisory').checked = settings.features.advisory;
+  $<HTMLSelectElement>('layout-select').value = settings.layout;
+  $<HTMLSelectElement>('theme-select').value = settings.theme;
 
   let site: SiteStateResponse | null = null;
   const siteResp: unknown = await chrome.runtime.sendMessage(msg('SITE_STATE_QUERY'));
@@ -67,16 +82,23 @@ async function refresh(): Promise<void> {
   renderStatus(host, settings, host !== null && settings.siteOverrides[host] !== false);
 }
 
-async function onMasterChange(): Promise<void> {
-  const master = $<HTMLInputElement>('master-toggle');
+/** Persist + best-effort broadcast (content hot-apply hardens in 5.2). */
+async function persist(patch: Partial<Settings>): Promise<void> {
   try {
-    const next = await patchSettings({ enabled: master.checked });
-    // Best-effort broadcast so frames apply live (5.2 hardens this flow).
+    const next = await patchSettings(patch);
     await chrome.runtime.sendMessage(msg('SETTINGS_UPDATED', { settings: next })).catch(() => {});
     await refresh();
   } catch {
-    log.error('master toggle failed');
+    log.error('settings write failed');
     await refresh();
+  }
+}
+
+async function onMasterChange(): Promise<void> {
+  try {
+    await persist({ enabled: $<HTMLInputElement>('master-toggle').checked });
+  } catch {
+    log.error('master toggle failed');
   }
 }
 
@@ -88,13 +110,25 @@ async function onSiteChange(): Promise<void> {
     const resp: unknown = await chrome.runtime.sendMessage(
       msg('SET_SITE_ENABLED', { host, enabled: checked }),
     );
-    if (isMsg(resp) || (resp !== null && typeof resp === 'object' && 'ok' in resp)) {
-      // SW persisted + broadcast; just re-render from source of truth.
-    }
+    void resp;
     await refresh();
   } catch {
     log.error('site toggle failed');
     await refresh();
+  }
+}
+
+async function onFeatureChange(): Promise<void> {
+  try {
+    await persist({
+      features: {
+        layoutConvert: $<HTMLInputElement>('feature-layout').checked,
+        spell: $<HTMLInputElement>('feature-spell').checked,
+        advisory: $<HTMLInputElement>('feature-advisory').checked,
+      },
+    });
+  } catch {
+    log.error('feature toggle failed');
   }
 }
 
@@ -106,6 +140,19 @@ function init(): void {
   });
   $('#master-toggle').addEventListener('change', () => void onMasterChange());
   $('#site-toggle').addEventListener('change', () => void onSiteChange());
+  for (const id of ['feature-layout', 'feature-spell', 'feature-advisory']) {
+    $(`#${id}`).addEventListener('change', () => void onFeatureChange());
+  }
+  $<HTMLSelectElement>('layout-select').addEventListener('change', (e) => {
+    void persist({ layout: (e.target as HTMLSelectElement).value as LayoutId }).catch(() =>
+      log.error('layout select failed'),
+    );
+  });
+  $<HTMLSelectElement>('theme-select').addEventListener('change', (e) => {
+    void persist({ theme: (e.target as HTMLSelectElement).value as ThemeId }).catch(() =>
+      log.error('theme select failed'),
+    );
+  });
   void refresh();
 }
 

@@ -107,3 +107,40 @@ button {
   cursor: pointer;
   padding: 4px 8px;
 }
+
+/* Task 5.1: feature toggles + selects */
+.features {
+  display: grid;
+  gap: 4px;
+}
+.feature {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  cursor: pointer;
+}
+.selects {
+  display: grid;
+  gap: 6px;
+}
+.select-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.select-row .label {
+  font-size: 13px;
+  font-weight: 400;
+}
+select {
+  font-family: inherit;
+  font-size: 12px;
+  background: var(--tfx-bg);
+  color: var(--tfx-fg);
+  border: 1px solid var(--tfx-border);
+  border-radius: 6px;
+  padding: 2px 4px;
+  max-width: 11rem;
+}
