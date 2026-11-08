@@ -38,8 +38,11 @@ jobs:
       - name: Lint (ESLint privacy bans + Prettier)
         run: npm run lint
 
-      - name: Unit tests
+      - name: Unit tests (with engine coverage gate)
         run: npm test
+
+      - name: Engine coverage gate
+        run: npx vitest run --coverage.enabled --coverage.include=src/engine/** --coverage.thresholds.90 --coverage.thresholds.branches=85 --coverage.reporter=text
 
       - name: Dictionary determinism (regenerate vs committed)
         run: npm run check:dict && npm run check:dict-en && npm run check:typos
