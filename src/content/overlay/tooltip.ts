@@ -102,6 +102,11 @@ export class SuggestionCard {
     );
   }
 
+  /** Currently selected option text (primary until Tab/↑/↓ cycles). */
+  getSelected(): string {
+    return this.#selectedText();
+  }
+
   open(anchor: Rect, issue: Issue): void {
     this.close();
     const el = document.createElement('div');

@@ -115,6 +115,8 @@ export function handleConvertSelection(): void {
 
 /** Quick-path body (DATA §4.3): stage layout issues for the focused field. */
 function onFieldInput(field: ActiveField): void {
+  card?.close(); // any edit invalidates the open card (UX §6: typing closes)
+  highlightsCleared = false;
   const text = extractText(field);
   const layoutIssues = quickPathIssues(text, LAYOUT_DEFAULT, { validation });
   const spellIssues = facade.check(text, { advisory: false });
@@ -159,6 +161,100 @@ function openCardFor(
 function closeCardAndRefocus(field: ActiveField | null): void {
   card?.close();
   if (field !== null && field.el instanceof HTMLElement) field.el.focus();
+}
+
+// ── Card keyboard map (task 4.7, UX §6) + toast + stats ────────────────────
+let highlightsCleared = false; // two-stage Esc: stage 2 clears until next edit
+let sessionFixes = 0; // toast habituation counter (§4.5)
+
+function applySelectedFromCard(): void {
+  if (activeField === null || card === null) return;
+  const suggestionText = card.getSelected();
+  if (suggestionText === '') return;
+  const issues = suggestionStore.getIssues(activeField.el);
+  const issue =
+    issues.find((i) => suggestionText === i.primary.text) ??
+    issues.find((i) => i.alternates.some((a) => a.text === suggestionText));
+  if (issue === undefined) {
+    card.close();
+    return;
+  }
+  const result =
+    activeField.kind === 'contenteditable'
+      ? replaceInContentEditable(activeField.el, {
+          start: issue.range.start,
+          end: issue.range.end,
+          original: issue.original,
+          suggestion: suggestionText,
+        })
+      : replaceInControl(activeField.el as HTMLInputElement | HTMLTextAreaElement, {
+          start: issue.range.start,
+          end: issue.range.end,
+          original: issue.original,
+          suggestion: suggestionText,
+        });
+  if (result.ok) {
+    sessionFixes += 1;
+    incrementStats(issue.type);
+    showToast(activeField, issue.range.start);
+    highlightsCleared = false;
+    card.close();
+    if (
+      activeField.el instanceof HTMLInputElement ||
+      activeField.el instanceof HTMLTextAreaElement
+    ) {
+      const caret = result.caret;
+      activeField.el.setSelectionRange(caret, caret);
+    }
+    onFieldInput(activeField); // live re-check
+  } else {
+    log.warn('kbd apply FAILED (round-trip)');
+    card.close();
+  }
+}
+
+/** Counts only — settings-shaped data, never text (PRD G2). */
+function incrementStats(type: 'layout' | 'spell' | 'advisory'): void {
+  void chrome.storage.local
+    .get(STORAGE_KEYS.stats)
+    .then((bag) => {
+      const stats =
+        (bag[STORAGE_KEYS.stats] as
+          { fixesAccepted?: number; byType?: Record<string, number> } | undefined) ?? {};
+      const next = {
+        fixesAccepted: (stats.fixesAccepted ?? 0) + 1,
+        byType: { ...stats.byType, [type]: (stats.byType?.[type] ?? 0) + 1 },
+      };
+      return chrome.storage.local.set({ [STORAGE_KEYS.stats]: next });
+    })
+    .catch(() => log.debug('stats write skipped'));
+}
+
+function showToast(field: ActiveField, fixStart: number): void {
+  if (sessionFixes > 10) return; // habituation (§4.5)
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return;
+  }
+  if (overlayHost === null) return;
+  const host = overlayHost.host;
+  const shadow = host.shadowRoot;
+  if (shadow === null) return;
+  const old = shadow.querySelector('.tfx-toast');
+  if (old !== null) old.remove();
+  const toast = document.createElement('div');
+  toast.className = 'tfx-toast';
+  toast.setAttribute('role', 'status');
+  toast.textContent = 'แก้แล้ว — Ctrl+Z เพื่อย้อน';
+  overlayHost.cardLayer.append(toast);
+  const fieldRect = field.el.getBoundingClientRect();
+  toast.style.left = `${Math.round(fieldRect.left)}px`;
+  toast.style.top = `${Math.round(fieldRect.bottom + 8)}px`;
+  void fixStart;
+  setTimeout(() => toast.remove(), 3000);
 }
 
 // ── Hover dwell (task 4.6, UX §5: 150 ms over a squiggle auto-opens) ───────
@@ -304,6 +400,48 @@ function init(): void {
       if (activeField !== null && document.activeElement === activeField.el) return;
       card.close();
     });
+    // Keyboard map (task 4.7, UX §6): while the card is open the field keeps
+    // focus and this document-capture listener maps keys. Field typing is
+    // never intercepted — printable keys just close the card. Esc works in
+    // BOTH states (stage 1 card open, stage 2 card closed).
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (activeField === null) return;
+        if (e.altKey || e.ctrlKey || e.metaKey) return; // global combos pass through
+        const c = card;
+        const cardOpen = c !== null && c.isOpen;
+        if (cardOpen) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            applySelectedFromCard();
+          } else if (e.key === 'Tab') {
+            e.preventDefault(); // trap: Tab cycles, never moves focus (§6)
+            c.cycleSelection(e.shiftKey ? -1 : 1);
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            c.cycleSelection(1);
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            c.cycleSelection(-1);
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            c.close(); // stage 1: card closes, highlights remain
+            highlightsCleared = true;
+          } else if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete') {
+            c.close(); // any typing closes immediately; field receives the key
+          }
+          return;
+        }
+        // card closed: stage-2 Esc clears highlights until the next edit
+        if (e.key === 'Escape' && highlightsCleared) {
+          e.preventDefault();
+          clearFieldIssues(activeField);
+          highlightsCleared = false;
+        }
+      },
+      true,
+    );
   }
   // Delegated lifecycle via field-monitor (3_UX_FLOW.md §2): focus tracking,
   // IME guard, throttled quick-path trigger — one listener set per frame.

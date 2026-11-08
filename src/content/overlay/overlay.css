@@ -220,3 +220,17 @@
   font-size: 11px;
   opacity: 0.6;
 }
+
+/* ── Toast (task 4.7, UX §4.5) ───────────────────────────────────────────── */
+.tfx-toast {
+  position: absolute;
+  background: var(--tfx-bg, #ffffff);
+  color: var(--tfx-fg, #111827);
+  border: 1px solid var(--tfx-border, #e5e7eb);
+  border-left: 3px solid var(--tfx-accent, #2563eb);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  box-shadow: var(--tfx-shadow, 0 4px 16px rgb(0 0 0 / 0.18));
+  pointer-events: none;
+}
