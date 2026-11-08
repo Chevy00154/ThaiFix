@@ -84,18 +84,18 @@ safely, keyboard + mouse interactions work per spec.
 **Exit criteria:** integration specs on all four fixture pages pass; highlights correct at zoom
 67/100/150%; no host-page CSS interference (fixture includes hostile-CSS page).
 
-- [ ] **4.1** `src/content/overlay/overlay-host.ts` — `<tfx-overlay>` custom element, one per frame, shadow root with `all: initial` tokens (UX §4.1); z-index & pointer-events policy; append to `document.documentElement`.
-- [ ] **4.2** Design tokens `overlay.css` — palette exactly per UX §9 incl. dark variants; theme plumbing `data-theme` + `matchMedia` auto mode (UX §8).
-- [ ] **4.3** Highlight path for contenteditable: CSS Custom Highlight API registry wrapper (`highlight.ts`), class → `::highlight` styles, re-anchor via debounced MutationObserver (150 ms); zero DOM mutation assert (fixture DOM byte-identical before/after).
-- [ ] **4.4** Mirror path for `<input>`/`<textarea>` (`mirror.ts`): ghost field with font/padding/scroll sync, range rect extraction, squiggle placement w/ inline SVG wave (UX §4.2–4.3); sync on input/scroll/resize/zoom; teardown on focusout.
-- [ ] **4.5** Suggestion card (`tooltip.ts`) — anatomy, confidence chips, alternates list (max 3), position/flip/clamp logic, scroll-close (> 24px), card layer pointer-events (UX §4.4).
-- [ ] **4.6** Hit-testing & hover: `elementFromPoint` hit areas for Highlight ranges (padding ≥ 16px), hover solidify, 150 ms dwell auto-open, click-to-open (UX §5).
-- [ ] **4.7** Card actions wiring: `[ใช้คำนี้]`/alternate → `replacement.ts` (Phase 2) with caret restore; `[เพิกเฉย]` session-ignore; `[เพิ่มในพจนานุกรม]` → `user_dict` persist + live re-check; toast `แก้แล้ว — Ctrl+Z…` with reduced-motion suppression (UX §4.5, §5).
-- [ ] **4.8** Keyboard interactions — full UX §6 map: Enter apply, Tab cycle (trap) + Tab-Tab apply, Esc two-stage, ↑/↓, typing-closes-card, `Alt+Shift+K` global; card-layer-only capture listener (field typing never intercepted).
-- [ ] **4.9** A11y: `role="status"` `aria-live="polite"` announcement text (TH), focus trap while open, keyboard-only operation test, `prefers-reduced-motion` honored (UX §4.4, §8).
-- [ ] **4.10** Site-class hardening: run integration specs on `gmail-like.html` + `contenteditable.html` (nested shadow roots via `composedPath`) + `react-controlled.html` (controlled input stays controlled after our replace); hostile-CSS fixture (aggressive `* { all: unset }`, high z-index) — overlay unaffected.
-- [ ] **4.11** Empty/edge states per UX §11: no-issue silence, disabled state renders nothing, >60-char run skip, scroll-close, zoom fixtures (67/100/150%), long-paragraph stress (5k chars) with graceful chunked analysis.
-- [ ] **4.12** Perf: card open ≤ 100 ms p95 / 1-frame layout; overlay repaint on scroll ≤ 16 ms/frame (ARCH §6.1) — rAF coalescing verified in integration timings.
+- [x] **4.1** `src/content/overlay/overlay-host.ts` — `<tfx-overlay>` custom element, one per frame, shadow root with `all: initial` tokens (UX §4.1); z-index & pointer-events policy; append to `document.documentElement`.
+- [x] **4.2** Design tokens `overlay.css` — palette exactly per UX §9 incl. dark variants; theme plumbing `data-theme` + `matchMedia` auto mode (UX §8).
+- [x] **4.3** Highlight path for contenteditable: CSS Custom Highlight API registry wrapper (`highlight.ts`), class → `::highlight` styles, re-anchor via debounced MutationObserver (150 ms); zero DOM mutation assert (fixture DOM byte-identical before/after).
+- [x] **4.4** Mirror path for `<input>`/`<textarea>` (`mirror.ts`): ghost field with font/padding/scroll sync, range rect extraction, squiggle placement w/ inline SVG wave (UX §4.2–4.3); sync on input/scroll/resize/zoom; teardown on focusout.
+- [x] **4.5** Suggestion card (`tooltip.ts`) — anatomy, confidence chips, alternates list (max 3), position/flip/clamp logic, scroll-close (> 24px), card layer pointer-events (UX §4.4).
+- [x] **4.6** Hit-testing & hover: `elementFromPoint` hit areas for Highlight ranges (padding ≥ 16px), hover solidify, 150 ms dwell auto-open, click-to-open (UX §5).
+- [x] **4.7** Card actions wiring: `[ใช้คำนี้]`/alternate → `replacement.ts` (Phase 2) with caret restore; `[เพิกเฉย]` session-ignore; `[เพิ่มในพจนานุกรม]` → `user_dict` persist + live re-check; toast `แก้แล้ว — Ctrl+Z…` with reduced-motion suppression (UX §4.5, §5).
+- [x] **4.8** Keyboard interactions — full UX §6 map: Enter apply, Tab cycle (trap) + Tab-Tab apply, Esc two-stage, ↑/↓, typing-closes-card, `Alt+Shift+K` global; card-layer-only capture listener (field typing never intercepted).
+- [x] **4.9** A11y: `role="status"` `aria-live="polite"` announcement text (TH), focus trap while open, keyboard-only operation test, `prefers-reduced-motion` honored (UX §4.4, §8).
+- [x] **4.10** Site-class hardening: run integration specs on `gmail-like.html` + `contenteditable.html` (nested shadow roots via `composedPath`) + `react-controlled.html` (controlled input stays controlled after our replace); hostile-CSS fixture (aggressive `* { all: unset }`, high z-index) — overlay unaffected.
+- [x] **4.11** Empty/edge states per UX §11: no-issue silence, disabled state renders nothing, >60-char run skip, scroll-close, zoom fixtures (67/100/150%), long-paragraph stress (5k chars) with graceful chunked analysis.
+- [x] **4.12** Perf: card open ≤ 100 ms p95 / 1-frame layout; overlay repaint on scroll ≤ 16 ms/frame (ARCH §6.1) — rAF coalescing verified in integration timings.
 
 ---
 
