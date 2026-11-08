@@ -85,5 +85,56 @@
   },
   "popupThemeDark": {
     "message": "มืด"
+  },
+  "dictAdded": {
+    "message": "คำที่ยอมรับ"
+  },
+  "dictIgnored": {
+    "message": "คำที่เพิกเฉย"
+  },
+  "dictAdd": {
+    "message": "เพิ่ม"
+  },
+  "dictRemove": {
+    "message": "ลบ"
+  },
+  "dictEmpty": {
+    "message": "(ยังไม่มีคำ)"
+  },
+  "dictExport": {
+    "message": "ส่งออก JSON"
+  },
+  "dictImport": {
+    "message": "นำเข้า JSON"
+  },
+  "dictHint": {
+    "message": "คำในพจนานุกรมของคุณจะถูกยอมรับและไม่ถูกตั้งธงว่าพิมพ์ผิด"
+  },
+  "privacyPromiseEn": {
+    "message": "ThaiFix processes everything on your device — no text, keystrokes, or analytics leave your browser. Verifiable in our open-source code."
+  },
+  "privacyPermissions": {
+    "message": "สิทธิ์ที่ขอ (รายละเอียด)"
+  },
+  "permStorage": {
+    "message": "จัดเก็บการตั้งค่าและพจนานุกรมของคุณในเครื่อง"
+  },
+  "permHosts": {
+    "message": "เข้าถึงช่องข้อความในเว็บไซต์เพื่อตรวจสอบการพิมพ์"
+  },
+  "diagFixes": {
+    "message": "แก้ไขแล้วทั้งหมด"
+  },
+  "diagByType": {
+    "message": "แยกตามประเภท"
+  },
+  "diagExport": {
+    "message": "ส่งออกการวินิจฉัย (JSON)"
+  },
+  "diagClear": {
+    "message": "ล้างข้อมูลการวินิจฉัย"
+  },
+  "diagHint": {
+    "message": "การวินิจฉัยไม่มีข้อความของคุณ — เฉพาะตัวเลขและการตั้งค่า"
   }
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Options skeleton — task 1.8; sections are implemented in tasks 5.4–5.7 (.docs/6_TASKS.md). -->
+<!-- Options page — tasks 5.4–5.7 (.docs/6_TASKS.md), PRD F5. -->
 <html lang="th">
   <head>
     <meta charset="utf-8" />
@@ -9,25 +9,99 @@
   <body>
     <h1 data-i18n="extName"></h1>
 
+    <!-- 5.4: user dictionary manager -->
     <section>
       <h2 data-i18n="optionsDict"></h2>
-      <p class="todo" data-i18n="optionsTodo5_4"></p>
+      <div class="dict-cols">
+        <div>
+          <h3 data-i18n="dictAdded"></h3>
+          <ul id="dict-added" class="dict-list"></ul>
+          <div class="dict-add-row">
+            <input type="text" id="dict-add-input" placeholder="เพิ่มคำ…" />
+            <button type="button" id="dict-add-btn" data-i18n="dictAdd"></button>
+          </div>
+        </div>
+        <div>
+          <h3 data-i18n="dictIgnored"></h3>
+          <ul id="dict-ignored" class="dict-list"></ul>
+        </div>
+      </div>
+      <div class="dict-io">
+        <button type="button" id="dict-export" data-i18n="dictExport"></button>
+        <label class="file-label">
+          <input type="file" id="dict-import-file" accept=".json" hidden />
+          <span class="btn" id="dict-import-btn" data-i18n="dictImport"></span>
+        </label>
+      </div>
+      <p class="hint" data-i18n="dictHint"></p>
     </section>
 
+    <!-- 5.5: general settings -->
     <section>
       <h2 data-i18n="optionsGeneral"></h2>
-      <p class="todo" data-i18n="optionsTodo5_5"></p>
+      <label class="setting-row">
+        <span data-i18n="popupLayoutSelect"></span>
+        <select id="opt-layout">
+          <option value="kedmanee">เกษมณี (Kedmanee)</option>
+          <option value="pattachote">ปัตตะโชติ (Pattachote)</option>
+        </select>
+      </label>
+      <label class="setting-row">
+        <span data-i18n="popupTheme"></span>
+        <select id="opt-theme">
+          <option value="auto" data-i18n="popupThemeAuto"></option>
+          <option value="light" data-i18n="popupThemeLight"></option>
+          <option value="dark" data-i18n="popupThemeDark"></option>
+        </select>
+      </label>
+      <label class="setting-row">
+        <span data-i18n="popupFeatures"></span>
+        <span class="checkbox-group">
+          <label
+            ><input type="checkbox" id="opt-f-layout" /> <span data-i18n="popupFeatureLayout"></span
+          ></label>
+          <label
+            ><input type="checkbox" id="opt-f-spell" /> <span data-i18n="popupFeatureSpell"></span
+          ></label>
+          <label
+            ><input type="checkbox" id="opt-f-advisory" />
+            <span data-i18n="popupFeatureAdvisory"></span
+          ></label>
+        </span>
+      </label>
     </section>
 
+    <!-- 5.6: privacy -->
     <section>
       <h2 data-i18n="optionsPrivacy"></h2>
       <p data-i18n="privacyPromiseTh"></p>
-      <p class="todo" data-i18n="optionsTodo5_6"></p>
+      <p data-i18n="privacyPromiseEn" class="en"></p>
+      <details>
+        <summary data-i18n="privacyPermissions"></summary>
+        <ul id="privacy-perms">
+          <li><strong>storage</strong> — <span data-i18n="permStorage"></span></li>
+          <li>
+            <strong>host_permissions (http/https)</strong> — <span data-i18n="permHosts"></span>
+          </li>
+        </ul>
+      </details>
     </section>
 
+    <!-- 5.7: diagnostics -->
     <section>
       <h2 data-i18n="optionsDiagnostics"></h2>
-      <p class="todo" data-i18n="optionsTodo5_7"></p>
+      <p class="stats-line">
+        <span data-i18n="diagFixes"></span>: <strong id="diag-fixes">0</strong>
+      </p>
+      <p class="stats-line">
+        <span data-i18n="diagByType"></span>:
+        <span id="diag-by-type"></span>
+      </p>
+      <div class="diag-actions">
+        <button type="button" id="diag-export" data-i18n="diagExport"></button>
+        <button type="button" id="diag-clear" class="danger" data-i18n="diagClear"></button>
+      </div>
+      <p class="hint" data-i18n="diagHint"></p>
     </section>
 
     <footer><span id="version"></span></footer>

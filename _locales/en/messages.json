@@ -85,5 +85,56 @@
   },
   "popupThemeDark": {
     "message": "Dark"
+  },
+  "dictAdded": {
+    "message": "Accepted words"
+  },
+  "dictIgnored": {
+    "message": "Ignored words"
+  },
+  "dictAdd": {
+    "message": "Add"
+  },
+  "dictRemove": {
+    "message": "Remove"
+  },
+  "dictEmpty": {
+    "message": "(no words yet)"
+  },
+  "dictExport": {
+    "message": "Export JSON"
+  },
+  "dictImport": {
+    "message": "Import JSON"
+  },
+  "dictHint": {
+    "message": "Words in your dictionary are accepted and never flagged as misspelled."
+  },
+  "privacyPromiseEn": {
+    "message": "ThaiFix processes everything on your device — no text, keystrokes, or analytics leave your browser. Verifiable in our open-source code."
+  },
+  "privacyPermissions": {
+    "message": "Requested permissions (details)"
+  },
+  "permStorage": {
+    "message": "Stores your settings and dictionary locally on this device"
+  },
+  "permHosts": {
+    "message": "Accesses text fields on websites to check your typing"
+  },
+  "diagFixes": {
+    "message": "Total fixes applied"
+  },
+  "diagByType": {
+    "message": "By type"
+  },
+  "diagExport": {
+    "message": "Export diagnostics (JSON)"
+  },
+  "diagClear": {
+    "message": "Clear diagnostics data"
+  },
+  "diagHint": {
+    "message": "Diagnostics contain no user text — only counters and settings."
   }
 }
