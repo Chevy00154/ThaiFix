@@ -127,7 +127,6 @@ function render(overlay: OverlayHost, binding: GhostBinding): void {
       el.dataset.idx = String(issues.indexOf(issue));
       const issueRef = issue;
       el.addEventListener('mouseenter', () => {
-
         const b = bindings.get(field);
         if (b?.handlers.onIssueHover !== undefined)
           b.handlers.onIssueHover(issueRef, {
@@ -138,7 +137,6 @@ function render(overlay: OverlayHost, binding: GhostBinding): void {
           });
       });
       el.addEventListener('mouseleave', () => {
-
         const b = bindings.get(field);
         if (b?.handlers.onIssueHover !== undefined) b.handlers.onIssueHover(null, null);
       });

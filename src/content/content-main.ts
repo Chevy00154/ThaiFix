@@ -18,7 +18,14 @@ import { createEngineFacade } from '../engine/engine-facade.ts';
 import { loadDict, loadEnDict, loadTypos } from '../engine/dict/dict-loader.ts';
 import { createSegmenter } from '../engine/dict/segmenter.ts';
 import { UserDictStore } from '../engine/dict/user-dict.ts';
-import { STORAGE_KEYS } from '../shared/settings.ts';
+import {
+  STORAGE_KEYS,
+  loadSettings,
+  migrateSettings,
+  type FeatureFlags,
+  type LayoutId,
+  type Settings,
+} from '../shared/settings.ts';
 import { startFieldMonitoring, type MonitoredField } from './field-monitor.ts';
 import { suggestionStore } from './suggestion-store.ts';
 import { replaceInContentEditable, replaceInControl } from './replacement.ts';
@@ -54,7 +61,27 @@ const facade = createEngineFacade({
   userDict: userDictStore,
   typos: loadTypos(),
 });
-const LAYOUT_DEFAULT = 'kedmanee' as const; // per-site/settings wiring lands in 5.2
+let activeLayout: LayoutId = 'kedmanee'; // live from settings (task 5.2)
+let features: FeatureFlags = { layoutConvert: true, spell: true, advisory: false };
+let activeEnabled = true; // global master + this site's override (hot from 5.2)
+
+/** Apply a settings snapshot to the live overlay + module state (hot, no reload). */
+function applySettings(settings: Settings): void {
+  activeLayout = settings.layout;
+  features = { ...settings.features };
+  const wasEnabled = activeEnabled;
+  activeEnabled = settings.enabled && settings.siteOverrides[location.hostname] !== false;
+  if (overlayHost !== null) overlayHost.setTheme(settings.theme);
+  // Transition to disabled: clear card + highlights + staged issues (UX §11)
+  if (wasEnabled && !activeEnabled) {
+    card?.close();
+    if (activeField !== null) {
+      clearFieldIssues(activeField);
+      suggestionStore.clear(activeField.el);
+    }
+  }
+  log.debug('settings applied', settings.enabled ? 1 : 0);
+}
 
 function extractText(field: ActiveField): string {
   return field.kind === 'contenteditable'
@@ -88,7 +115,7 @@ export function handleConvertSelection(): void {
     return;
   }
 
-  const outcome = convertLayout(source, 'qwerty', LAYOUT_DEFAULT, { validation });
+  const outcome = convertLayout(source, 'qwerty', activeLayout, { validation });
   if (outcome === null) {
     log.debug('convert: nothing to fix');
     return;
@@ -115,11 +142,18 @@ export function handleConvertSelection(): void {
 
 /** Quick-path body (DATA §4.3): stage layout issues for the focused field. */
 function onFieldInput(field: ActiveField): void {
+  if (!activeEnabled) {
+    card?.close();
+    suggestionStore.clear(field.el);
+    return;
+  }
   card?.close(); // any edit invalidates the open card (UX §6: typing closes)
   highlightsCleared = false;
   const text = extractText(field);
-  const layoutIssues = quickPathIssues(text, LAYOUT_DEFAULT, { validation });
-  const spellIssues = facade.check(text, { advisory: false });
+  const layoutIssues = features.layoutConvert
+    ? quickPathIssues(text, activeLayout, { validation })
+    : [];
+  const spellIssues = features.spell ? facade.check(text, { advisory: features.advisory }) : [];
   const issues = [...layoutIssues, ...spellIssues].filter(
     (i) => !sessionIgnored.has(i.original), // เพิกเฉย = session-ignore (UX §5)
   );
@@ -499,7 +533,33 @@ function init(): void {
     });
     log.debug('user dict updated');
   });
+  // Settings: load at startup + live push (task 5.2). Two sources because the
+  // SW broadcast can race the storage write — storage is the tiebreaker.
+  void loadSettings()
+    .then((s) => {
+      applySettings(s);
+      log.debug('settings loaded at init');
+    })
+    .catch(() => log.debug('settings load skipped'));
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local') return;
+    const change = changes[STORAGE_KEYS.settings];
+    if (change === undefined) return;
+    applySettings(loadSettingsSafe(change.newValue));
+  });
+  chrome.runtime.onMessage.addListener((raw) => {
+    if (isMsg(raw) && raw.type === 'SETTINGS_UPDATED') {
+      const s = (raw as { payload?: { settings?: unknown } }).payload?.settings;
+      applySettings(loadSettingsSafe(s));
+    }
+    return false;
+  });
   log.debug('content script ready');
+}
+
+/** Normalize an arbitrary settings-shaped value through migrateSettings. */
+function loadSettingsSafe(raw: unknown): Settings {
+  return migrateSettings(raw);
 }
 
 try {
