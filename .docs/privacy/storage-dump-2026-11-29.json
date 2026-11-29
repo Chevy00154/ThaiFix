@@ -1,0 +1,34 @@
+{
+  "captured": "2026-11-29T13:52:48.398Z",
+  "keys": [
+    "tfx:settings",
+    "tfx:user_dict"
+  ],
+  "values": {
+    "tfx:settings": {
+      "diagnose": false,
+      "enabled": true,
+      "features": {
+        "advisory": false,
+        "layoutConvert": true,
+        "spell": true
+      },
+      "firstRunDone": true,
+      "hotkey": {
+        "convertSelection": "Alt+Shift+K"
+      },
+      "layout": "kedmanee",
+      "schemaVersion": 1,
+      "siteOverrides": {
+        "127.0.0.1": true
+      },
+      "theme": "dark"
+    },
+    "tfx:user_dict": {
+      "added": [
+        "ทดสอบคิวเอ"
+      ],
+      "ignored": []
+    }
+  }
+}

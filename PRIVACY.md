@@ -46,6 +46,21 @@ Dictionaries/layout tables change **only via extension package updates** (Web
 Store) — never fetched at runtime. `scripts/build-dict.mjs --check` enforces
 byte-determinism of the committed dictionary in CI.
 
+## Audit trail (machine-verified)
+
+The guarantees above are not just review claims — they are re-runnable:
+
+- `npm run audit:privacy` scans the shipped `dist/` for banned constructs
+  (fetch/XHR/WebSocket, eval, HTML injection, dynamic import) and manifest
+  invariants; wired into CI.
+- `npm run audit:trail` executes the **full user workflow** (type → squiggle →
+  card → apply → Ctrl+Z, spell check, site toggle, popup theme change, user
+  dictionary add) in a real Chromium with browser-wide network capture
+  (including the MV3 service worker), then asserts **zero requests to
+  non-local hosts** (A3) and **`chrome.storage` containing only `tfx:` keys**
+  (G2). Dated evidence — the capture, the storage dump, and a rendered report
+  screenshot — is archived under [`.docs/privacy/`](.docs/privacy/).
+
 ## Contact
 
 Security/privacy incidents: see [`SECURITY.md`](.github/SECURITY.md) — private
