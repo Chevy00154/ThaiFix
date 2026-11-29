@@ -138,7 +138,7 @@ privacy audit trail a "no data leaves your browser" claim requires.
 ### 6B — Packaging
 
 - [x] **6.8** `scripts/zip-release.mjs`: store-ready zip from `dist/` (manifest sanity: version bump, no dev files, icons present); reproducible build note.
-- [ ] **6.9** Store listing assets: name/description TH+EN (privacy promise verbatim), screenshots (≥ 5), promo tiles, category, single-purpose statement, `host_permissions` justification per PRD G4, privacy policy URL (GitHub PRIVACY.md).
+- [x] **6.9** Store listing assets: name/description TH+EN (privacy promise verbatim), screenshots (≥ 5), promo tiles, category, single-purpose statement, `host_permissions` justification per PRD G4, privacy policy URL (GitHub PRIVACY.md).
 - [ ] **6.10** Web Store submission (draft → review): respond to reviewer queries; record review id + outcome.
 
 ### 6C — Open Source Release
