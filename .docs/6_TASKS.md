@@ -145,7 +145,7 @@ privacy audit trail a "no data leaves your browser" claim requires.
 
 - [x] **6.11** README (TH first, EN second): what/why, install, demo GIF (`cdh;`→`แก้ว`), privacy promise, layout support table, development setup, contributing pointer.
 - [x] **6.12** PRIVACY.md final (sources & licenses of dictionaries, guarantees G1–G5, audit trail links) — cross-checked with store listing.
-- [ ] **6.13** Repo polish: issue templates triaged, `good first issue` labels, roadmap section in README pointing to PRD out-of-scope/v2 table, `.docs/` included in repo (SSOT public).
+- [x] **6.13** Repo polish: issue templates triaged, `good first issue` labels, roadmap section in README pointing to PRD out-of-scope/v2 table, `.docs/` included in repo (SSOT public).
 - [ ] **6.14** Release engineering: `v1.0.0` tag + GitHub Release notes (features, known limitations incl. Google Docs, `W`-shift limitation, checksums); post-install onboarding verified from a fresh profile.
 - [ ] **6.15** Post-launch ops: feedback → issue workflow doc; maintenance policy (semver, data-only releases for dict/typos updates per DATA §7); assign maintainers.
 
