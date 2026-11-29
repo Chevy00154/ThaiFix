@@ -27,7 +27,8 @@
     "test:coverage": "vitest run --coverage.enabled --coverage.include=src/engine/** --coverage.reporter=text",
     "test:integration": "node test/integration/runner.mjs",
     "audit:trail": "node scripts/privacy-trail.mjs",
-    "zip:release": "node scripts/zip-release.mjs"
+    "zip:release": "node scripts/zip-release.mjs",
+    "store:assets": "node store/gen-assets.mjs"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^2.1.9",
