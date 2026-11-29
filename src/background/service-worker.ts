@@ -129,6 +129,18 @@ chrome.runtime.onInstalled.addListener((details) => {
   })();
 });
 
+// The install badge above is GLOBAL (no tabId) — per-tab TAB_BADGE_UPDATE
+// texts cannot clear it. When onboarding completes (firstRunDone → true),
+// clear it here. Found by the 6.14 fresh-profile onboarding check (O4):
+// the badge stayed "1" forever after dismissal.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local') return;
+  const next = changes['tfx:settings']?.newValue as { firstRunDone?: unknown } | undefined;
+  if (next !== undefined && next.firstRunDone === true) {
+    void chrome.action.setBadgeText({ text: '' }).catch(() => {});
+  }
+});
+
 chrome.commands.onCommand.addListener((command) => {
   if (command !== 'convert-selection') return;
   void (async () => {
