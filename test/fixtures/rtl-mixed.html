@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Fixture: RTL-adjacent mixed text (task 6.6) — Thai layout-shift vectors
+     embedded in RTL (Hebrew/Arabic) lines. Sanity: analysis must not crash or
+     mis-anchor when the bidi base direction is RTL, and the card must clamp. -->
+<html lang="he">
+  <head>
+    <meta charset="utf-8" />
+    <title>ThaiFix fixture — RTL mixed</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        max-width: 40rem;
+        margin: 2rem auto;
+        direction: rtl;
+      }
+      textarea,
+      div[contenteditable] {
+        width: 100%;
+        unicode-bidi: plaintext;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>ThaiFix fixture — RTL mixed</h1>
+    <label
+      >Hebrew base, Thai vector inside <textarea id="rtl-ta" rows="2" dir="rtl"></textarea>
+    </label>
+    <label
+      >Arabic base, Thai vector inside <textarea id="rtl-ta-ar" rows="2" dir="rtl"></textarea>
+    </label>
+    <div
+      id="rtl-ce"
+      contenteditable="true"
+      dir="rtl"
+      style="border: 1px solid #ccc; min-height: 2rem"
+    ></div>
+  </body>
+</html>

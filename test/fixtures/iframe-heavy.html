@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Fixture: iframe-heavy page (task 6.6) — fields at two iframe depths.
+     all_frames:true must inject the content script here, and each frame
+     gets its own overlay host. Same-origin srcdoc iframes keep the
+     audit story simple (no cross-origin partitioning). -->
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <title>ThaiFix fixture — iframe heavy</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        max-width: 40rem;
+        margin: 2rem auto;
+      }
+      iframe {
+        width: 100%;
+        height: 9rem;
+        border: 1px solid #ccc;
+        margin: 0.5rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>ThaiFix fixture — iframe heavy</h1>
+    <label>top-level textarea <textarea id="top-ta" rows="2"></textarea></label>
+
+    <iframe id="frame-a" title="child frame A"></iframe>
+    <script>
+      // Child frame A: its own textarea + a nested frame B (two levels deep).
+      document.getElementById('frame-a').srcdoc = `
+        <!doctype html><html><head><meta charset="utf-8"><style>
+          body{font-family:sans-serif;margin:.5rem} iframe{width:100%;height:4rem;border:1px solid #ddd}
+        </style></head><body>
+          <label>frame A textarea <textarea id="inner-a" rows="2"></textarea></label>
+          <iframe id="frame-b" title="grandchild frame B"></iframe>
+          <script>
+            document.getElementById('frame-b').srcdoc = \`
+              <!doctype html><html><head><meta charset="utf-8"></head><body>
+                <div id="inner-b" contenteditable="true" style="border:1px solid #ccc;min-height:2rem"></div>
+              </body></html>\`;
+          <\/script>
+        </body></html>`;
+    </script>
+  </body>
+</html>
