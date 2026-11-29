@@ -17,10 +17,11 @@ If code and docs disagree, fix the docs first (in your PR), then code to the cor
 
 ## Setup
 
-- Node ≥ 20
+- Node ≥ 24 (the project uses TypeScript strict + explicit `.ts` imports, run
+  directly via Node type-stripping)
 - `npm ci`
-- Dev build (available from task 1.4): `npm run dev` → `chrome://extensions` → enable
-  _Developer mode_ → **Load unpacked** → select `dist/`
+- Dev build: `npm run dev` → `chrome://extensions` → enable _Developer mode_ →
+  **Load unpacked** → select `dist/`
 
 ## How work is organized
 
@@ -35,11 +36,30 @@ If code and docs disagree, fix the docs first (in your PR), then code to the cor
 1. **Zero runtime dependencies.** Only `devDependencies`; `src/` must never import from
    `node_modules`.
 2. **Privacy guard.** Never log, store, or transmit user text, keystrokes, or selections.
-   `npm run audit:privacy` (from task 1.9) must pass — it fails on `fetch`, `XMLHttpRequest`,
+   `npm run audit:privacy` must pass — it fails on `fetch`, `XMLHttpRequest`,
    `WebSocket`, `eval`, `innerHTML`, and remote imports in shipped code.
 3. **Golden vectors stay green.** The tests generated from
    [`.docs/4_DATA_MAPPING.md` §6](../docs/4_DATA_MAPPING.md) are contract tests.
 4. **Performance budgets are tests**, not vibes ([`2_ARCHITECTURE.md` §6](../docs/2_ARCHITECTURE.md)).
+
+## Labels
+
+Applied by maintainers when the repo goes public; the names below are the taxonomy this repo
+uses (create them in _Settings → Labels_ before triaging the first issue):
+
+| Label                                                                  | Meaning                                                              |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `bug`                                                                  | Something works other than the spec says                             |
+| `enhancement`                                                          | New capability within scope (check PRD §6 first)                     |
+| `good first issue`                                                     | Small, self-contained, well-specified — see the starter list below   |
+| `privacy`                                                              | Touches the G1–G5 guarantees — requires a maintainer review          |
+| `engine` / `overlay` / `popup-options` / `packaging` / `docs` / `dict` | Area of the codebase                                                 |
+| `dict v1.1`                                                            | Known dictionary-quality follow-up (e.g. 2-char fragment absorption) |
+
+**Starter issues** (good first issues, by design): running the manual QA matrix
+(`test/manual-qa.md`) on one site; translating the README to more languages; adding i18n keys
+for an unsupported locale; improving a fixture page. Look for the `good first issue` label
+after the repo goes public.
 
 ## Testing
 
@@ -57,7 +77,7 @@ If code and docs disagree, fix the docs first (in your PR), then code to the cor
 - Required status checks: the **CI** workflow (`typecheck`, `lint`, `test`, `build`,
   `audit:privacy`) must pass before merge.
 - Maintainers: enable these in _Settings → Branches → Branch protection rules_ after the repo is
-  public (task 6.13). Until then, treat green CI as a merge precondition in review.
+  public (release step 6.14). Until then, treat green CI as a merge precondition in review.
 
 ## Security & privacy reports
 

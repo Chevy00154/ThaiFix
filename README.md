@@ -93,6 +93,19 @@ npm run bench:browser  # เกณฑ์มาตรฐานบนเบรา�
 - **Zero runtime npm dependencies** — โค้ดที่ส่งเป็น bundle เดียวไม่พึ่งแพ็กเกจภายนอก
 - เอกสารหลัก (SSOT) ทั้งหมดอยู่ใน [`.docs/`](.docs/) — PRD, สถาปัตยกรรม, UX, แผนข้อมูล, กฎ AI, checklist
 
+## แผนที่ทาง / Roadmap
+
+สถานะปัจจุบันและแผนถัดไปอยู่ใน [`.docs/6_TASKS.md`](.docs/6_TASKS.md) (checklist หลัก — อัปเดตทุก task)
+และขอบเขตที่ **จงใจไม่ทำใน v1.0** พร้อมเงื่อนไขการกลับมาทำ อยู่ใน
+[PRD §6 "Out of Scope"](https://github.com/Chevy00154/grammarly-thai-ver/blob/main/.docs/1_PRD.md):
+การเขียนใหม่ด้วย LLM แบบ bring-your-own-key (v2, opt-in) · dictionary sync ผ่าน
+`chrome.storage.sync` (v2) · การจัดเรียงประโยคระดับ NLP ลึก (v2+) · Google Docs (v2+ ถ้ามี hook ที่เวิร์ก) ·
+โมเดล ML ท้องถิ่นขนาดใหญ่ (v3+) · แอปคีย์บอร์ดมือถือ (v3+) · Manoonchai และเลย์เอาต์อื่น (v1.1, เพิ่มเป็น data-only)
+
+Current status lives in `.docs/6_TASKS.md`; deliberately-out-of-scope items and their revisit
+conditions live in PRD §6 — LLM rewriting (v2 opt-in), dictionary sync (v2), deep-NLP sentence
+rewriting (v2+), Google Docs (v2+), local ML (v3+), mobile (v3+), more layouts (v1.1 data-only).
+
 ## ร่วมพัฒนา / Contributing
 
 ยินดีทุก PR และ issue! เริ่มจาก [`.docs/6_TASKS.md`](.docs/6_TASKS.md) (roadmap ที่อัปเดตตลอด)
