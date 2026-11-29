@@ -17,11 +17,11 @@
 
 ## Maintainer steps, in order (requires GitHub + store access)
 
-1. **Publish the GitHub repo** (public) under `Chevy00154/grammarly-thai-ver`.
+1. **Publish the GitHub repo** (public) under `Chevy00154/ThaiFix`.
    The privacy-policy URL in the store listing (`PRIVACY.md` link) becomes live here.
 2. **Push** `main` + the annotated `v1.0.0` tag:
    ```bash
-   git remote add origin https://github.com/Chevy00154/grammarly-thai-ver.git
+   git remote add origin https://github.com/Chevy00154/ThaiFix.git
    git push -u origin main
    git push origin v1.0.0
    ```

@@ -10,8 +10,9 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = 'C:/saas/grammarly-thai-ver';
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const DIST = join(ROOT, 'dist');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SLASH = String.fromCharCode(47);

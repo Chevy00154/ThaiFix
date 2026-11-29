@@ -13,8 +13,9 @@ import { deflateRawSync } from 'node:zlib';
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = 'C:/saas/grammarly-thai-ver';
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = join(ROOT, 'dist');
 const OUT_DIR = join(ROOT, 'releases');
 

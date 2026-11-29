@@ -71,7 +71,7 @@ fail the 25,000-word dictionary (spelling) — with one suggestion card, one Ent
 **จากซอร์สโค้ด / from source:**
 
 1. ต้องการ Node.js ≥ 24 (รัน TypeScript ด้วย type-stripping) และ Git
-2. `git clone https://github.com/Chevy00154/grammarly-thai-ver && cd grammarly-thai-ver`
+2. `git clone https://github.com/Chevy00154/ThaiFix && cd ThaiFix`
 3. `npm ci && npm run build`
 4. เปิด `chrome://extensions` → เปิด **Developer mode** → **Load unpacked** → เลือกโฟลเดอร์ `dist/`
 
@@ -97,7 +97,7 @@ npm run bench:browser  # เกณฑ์มาตรฐานบนเบรา�
 
 สถานะปัจจุบันและแผนถัดไปอยู่ใน [`.docs/6_TASKS.md`](.docs/6_TASKS.md) (checklist หลัก — อัปเดตทุก task)
 และขอบเขตที่ **จงใจไม่ทำใน v1.0** พร้อมเงื่อนไขการกลับมาทำ อยู่ใน
-[PRD §6 "Out of Scope"](https://github.com/Chevy00154/grammarly-thai-ver/blob/main/.docs/1_PRD.md):
+[PRD §6 "Out of Scope"](https://github.com/Chevy00154/ThaiFix/blob/main/.docs/1_PRD.md):
 การเขียนใหม่ด้วย LLM แบบ bring-your-own-key (v2, opt-in) · dictionary sync ผ่าน
 `chrome.storage.sync` (v2) · การจัดเรียงประโยคระดับ NLP ลึก (v2+) · Google Docs (v2+ ถ้ามี hook ที่เวิร์ก) ·
 โมเดล ML ท้องถิ่นขนาดใหญ่ (v3+) · แอปคีย์บอร์ดมือถือ (v3+) · Manoonchai และเลย์เอาต์อื่น (v1.1, เพิ่มเป็น data-only)

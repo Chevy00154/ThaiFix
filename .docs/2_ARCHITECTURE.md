@@ -186,7 +186,7 @@ mutate field values.
 ## 5. Directory Structure (Complete Tree)
 
 ```
-grammarly-thai-ver/
+ThaiFix/
 ├── .docs/                          # ← this documentation suite (SSOT)
 │   ├── 1_PRD.md
 │   ├── 2_ARCHITECTURE.md
