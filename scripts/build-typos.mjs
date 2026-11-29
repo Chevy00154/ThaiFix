@@ -14,12 +14,14 @@
 // Deterministic: curated order fixed, programmatic pool sorted by (freq desc,
 // codepoint asc), same inputs → byte-identical output.
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeThaiWord } from '../src/engine/dict/normalize.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+// Data snapshot date (deterministic; never derived from filesystem mtimes).
+const DATA_SNAPSHOT_ISO = '2026-01-01T00:00:00.000Z';
 const OUT = join(ROOT, 'src/data/typos.json');
 const TS_OUT = join(ROOT, 'src/data/typos.generated.ts');
 const CHECK = process.argv.includes('--check');
@@ -67,7 +69,7 @@ const SARA_AM = '\u0E33'; // ำ
 const MAI_EK = '\u0E48'; // ่
 
 const top = [...dict.entries()]
-  .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+  .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
   .slice(0, 3000);
 
 const programmatic = [];
@@ -149,7 +151,9 @@ entries.sort((a, b) => {
 
 const typos = {
   version: '1.0.0',
-  generated: new Date(statSync(join(ROOT, 'src/data/dict_th.json')).mtimeMs).toISOString(),
+  // Fixed snapshot date — deterministic across platforms (never derive from
+  // filesystem mtimes: they differ per checkout and broke the CI gate).
+  generated: DATA_SNAPSHOT_ISO,
   count: entries.length,
   source: {
     curated: 'hand-verified Thai misspellings (task 3.7)',

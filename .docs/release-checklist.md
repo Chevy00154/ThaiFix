@@ -10,7 +10,7 @@
       30/30 integration matrix · browser matrix 0 failed · onboarding check 8/8
 - [x] Release zip built twice → identical bytes (deterministic build);
       `releases/thaifix-v1.0.0.zip` (309 KB, 16 files)
-- [x] SHA256 recorded: `4353848a9265ea41e5e877ade1cc13fd62f0f5d57f03abce18445b73c0feb94c`
+- [x] SHA256 recorded: `3a23ef1b4440031d23e3714237a22124b5a0115a47605d316acc679403fa566b`
 - [x] Release notes drafted: `.docs/release-notes-v1.0.0.md`
 - [x] Fresh-profile onboarding verified (badge "1" → micro-card → dismiss persists
       → badge clears → wizard → skip → controls)

@@ -16,13 +16,16 @@
 // becomes a dictionary entry. Words without a Phupha count keep f = 1
 // (uniform prior; candidate ranking then leans on edit-class weights).
 //
-// Determinism: same inputs → byte-identical output (sorted keys, freq-desc
-// rank cut with codepoint tiebreak, generated = max source mtime, embedded
-// source checksums). pos is omitted (no source provides it; runtime doesn't
-// load it — DATA §3.1). f stores the RAW Common Crawl count (more information
-// than a log-scaled int; scoring scales it in 3.6).
+// Determinism: same inputs → byte-identical output — on EVERY platform and
+// checkout. Sorting is codepoint-only (never localeCompare); inputs split with
+// /\r?\n/; `generated` is a FIXED snapshot date (bump with `version` on data
+// refreshes) because filesystem mtimes differ per checkout and broke the CI
+// determinism gate on Linux (cross-platform fix, post-v1.0). pos is omitted (no
+// source provides it; runtime doesn't load it — DATA §3.1). f stores the RAW
+// Common Crawl count (more information than a log-scaled int; scoring scales it
+// in 3.6).
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hasThaiChar, normalizeThaiWord } from '../src/engine/dict/normalize.ts';
@@ -42,17 +45,16 @@ const CHECK = process.argv.includes('--check');
 // breaching the eager-load budget.
 const CAP = 25_000;
 const DICT_VERSION = '1.0.0';
+// Data snapshot date (deterministic; never derived from filesystem mtimes).
+const DATA_SNAPSHOT_ISO = '2026-01-01T00:00:00.000Z';
 
 function sha256(file) {
   return createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 16);
 }
-function maxMtimeIso(files) {
-  return new Date(Math.max(...files.map((f) => statSync(f).mtimeMs))).toISOString();
-}
 
 // 1. Membership from words_th.txt (normalized; §3.5 + §3.1 filters).
 const membership = new Set();
-for (const lineRaw of readFileSync(SOURCES.words_th, 'utf8').split('\n')) {
+for (const lineRaw of readFileSync(SOURCES.words_th, 'utf8').split(/\r?\n/)) {
   const w = normalizeThaiWord(lineRaw.trim());
   if (w.length === 0) continue;
   if (!hasThaiChar(w)) continue; // Latin/digit-only rows are not Thai dict entries
@@ -63,7 +65,7 @@ for (const lineRaw of readFileSync(SOURCES.words_th, 'utf8').split('\n')) {
 
 // 2. Frequencies from Phupha (word,count CSV).
 const freq = new Map();
-for (const [i, lineRaw] of readFileSync(SOURCES.phupha, 'utf8').split('\n').entries()) {
+for (const [i, lineRaw] of readFileSync(SOURCES.phupha, 'utf8').split(/\r?\n/).entries()) {
   const line = lineRaw.trim();
   if (i === 0 && /^word\s*,/.test(line)) continue; // header
   if (line.length === 0) continue;
@@ -87,7 +89,9 @@ for (const { w, f } of kept) words[w] = f;
 
 const dict = {
   version: DICT_VERSION,
-  generated: maxMtimeIso([SOURCES.words_th, SOURCES.phupha]),
+  // Fixed snapshot date — deterministic across platforms (see header). Bump
+  // together with DICT_VERSION on a data refresh.
+  generated: DATA_SNAPSHOT_ISO,
   lang: 'th',
   count: kept.length,
   license: 'CC-BY-SA-4.0 (conservative reading of PyThaiNLP corpus terms; see PRIVACY.md)',

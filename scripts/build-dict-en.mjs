@@ -14,7 +14,7 @@
 // (`เขียน report ส่งวันศุกร์`) and validate the thai→qwerty reverse direction.
 // Membership only — no frequencies (runtime: Set<string>).
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,6 +24,8 @@ const OUT = join(ROOT, 'src/data/dict_en_10k.json');
 const CHECK = process.argv.includes('--check');
 const CAP = 10_000;
 const DICT_VERSION = '1.0.0';
+// Data snapshot date (deterministic; never derived from filesystem mtimes).
+const DATA_SNAPSHOT_ISO = '2026-01-01T00:00:00.000Z';
 
 // Original tech/office vocabulary supplement (DATA §3.2 spec) — our own words,
 // MIT-licensed with the code. Common Crawl noise stays out by construction.
@@ -163,7 +165,9 @@ const words = [...new Set([...ranked, ...SUPPLEMENT])].sort();
 
 const dict = {
   version: DICT_VERSION,
-  generated: new Date(statSync(SOURCE).mtimeMs).toISOString(),
+  // Fixed snapshot date — deterministic across platforms (mtimes differ per
+  // checkout and broke the CI gate on Linux). Bump with DICT_VERSION.
+  generated: DATA_SNAPSHOT_ISO,
   lang: 'en',
   count: words.length,
   license:
