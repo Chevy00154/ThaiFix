@@ -120,7 +120,7 @@ export default tseslint.config(
 
   // Node dev tooling (build/lint/audit scripts) — unrestricted, console allowed.
   {
-    files: ['scripts/**/*.mjs', '*.mjs', 'test/integration/**/*.mjs'],
+    files: ['scripts/**/*.mjs', '*.mjs', 'test/integration/**/*.mjs', 'store/**/*.mjs'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',

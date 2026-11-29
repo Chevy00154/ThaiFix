@@ -347,6 +347,20 @@ try {
   } catch (e) {
     ok(false, 'S3  contenteditable: ' + String(e).slice(0, 140));
     console.log('S3 tfx console:', JSON.stringify(ceLog.slice(-10)));
+    const cardHtml = await page
+      .locator('[data-tfx-overlay] .tfx-card')
+      .evaluate((el) => el.outerHTML.slice(0, 400))
+      .catch(() => 'no-card');
+    console.log('S3 card html:', cardHtml);
+    console.log(
+      'S3 ce text:',
+      JSON.stringify(
+        await page
+          .locator('#inner-ce')
+          .textContent()
+          .catch(() => '?'),
+      ),
+    );
   } finally {
     page.off('console', onCeConsole);
   }
