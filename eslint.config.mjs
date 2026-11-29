@@ -120,8 +120,12 @@ export default tseslint.config(
 
   // Node dev tooling (build/lint/audit scripts) — unrestricted, console allowed.
   {
-    files: ['scripts/**/*.mjs', '*.mjs'],
-    languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.node } },
+    files: ['scripts/**/*.mjs', '*.mjs', 'test/integration/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: { ...globals.node, ...globals.browser, chrome: 'readonly' },
+    },
     rules: { 'no-console': 'off' },
   },
 );

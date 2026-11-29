@@ -13,9 +13,10 @@ import {
  * Node-level scope: the pure contract (validation, math, offset mapping) and
  * the control-path SEQUENCE via injected effects — including the rollback
  * that restores the exact original value when a site re-renders under us
- * (the in-module "undo" guarantee). Native Ctrl+Z for script-set control
- * values and the execCommand contenteditable path are browser-verified in
- * Phase 4 integration + task 6.3 QA matrix (documented in replacement.ts).
+ * (the in-module "undo" guarantee), plus the extension-managed Ctrl+Z
+ * snapshot recording (6.2: Chromium keeps no native undo entry for
+ * script-set control values). The execCommand contenteditable path and the
+ * full Ctrl+Z restore are browser-verified in the 6.2 E2E matrix + 6.3 QA.
  */
 
 const REQ = { start: 3, end: 7, original: 'cdh;', suggestion: 'แก้ว' };
@@ -125,5 +126,48 @@ describe('replaceInControlWith (contract sequence)', () => {
     expect(r).toEqual({ ok: false, reason: 'insert-failed' });
     // Two writes: our edit, then the rollback to the exact original value.
     expect(deps.writes).toEqual(['ok แก้ว สวัสดี', 'ok cdh; สวัสดี']);
+  });
+
+  describe('undo snapshot recording (task 6.2 — extension-managed Ctrl+Z)', () => {
+    it('records (prevValue, prevCaret, fixedValue) after a successful write', () => {
+      const deps = makeDeps('ok cdh; สวัสดี');
+      const recorded: Array<[string, number, string]> = [];
+      const r = replaceInControlWith(
+        { ...deps, getSelection: () => 7, recordUndo: (p, c, f) => recorded.push([p, c, f]) },
+        REQ,
+      );
+      expect(r.ok).toBe(true);
+      expect(recorded).toEqual([['ok cdh; สวัสดี', 7, 'ok แก้ว สวัสดี']]);
+    });
+
+    it('no snapshot on range-mismatch (nothing was written)', () => {
+      const recorded: Array<[string, number, string]> = [];
+      const r = replaceInControlWith(
+        { ...makeDeps('ok XXx; สวัสดี'), recordUndo: (p, c, f) => recorded.push([p, c, f]) },
+        REQ,
+      );
+      expect(r.ok).toBe(false);
+      expect(recorded).toEqual([]);
+    });
+
+    it('no snapshot on rollback failure (the fix never stuck)', () => {
+      const recorded: Array<[string, number, string]> = [];
+      const deps = makeDeps('ok cdh; สวัสดี');
+      deps.setValue = (v) => {
+        deps.writes.push(v);
+      }; // getValue never changes → round-trip fails
+      const r = replaceInControlWith(
+        { ...deps, recordUndo: (p, c, f) => recorded.push([p, c, f]) },
+        REQ,
+      );
+      expect(r).toEqual({ ok: false, reason: 'insert-failed' });
+      expect(recorded).toEqual([]);
+    });
+
+    it('recordUndo is optional — omission changes nothing', () => {
+      const deps = makeDeps('ok cdh; สวัสดี');
+      expect(replaceInControlWith(deps, REQ)).toEqual({ ok: true, caret: 3 + 'แก้ว'.length });
+      expect(deps.writes).toEqual(['ok แก้ว สวัสดี']);
+    });
   });
 });
