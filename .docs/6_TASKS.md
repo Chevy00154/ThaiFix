@@ -131,7 +131,7 @@ privacy audit trail a "no data leaves your browser" claim requires.
 - [x] **6.2** Integration suite (Puppeteer/Playwright, headed chromium): fixture matrix (plain forms, contenteditable, react-controlled, gmail-like, hostile-CSS) × scenarios (type→highlight→fix→undo; hotkey convert; IME composition; site toggle; dark mode).
 - [ ] **6.3** Manual QA matrix (documented `test/manual-qa.md`, executed on real accounts): Gmail compose, Facebook composer, LINE Web, Google Forms, WordPress editor, Canvas LMS text box — record pass/fail per PRD §5 targets; file issues for failures.
 - [x] **6.4** Performance validation: ARCH §6 budgets re-measured on mid-range hardware; results table committed to `.docs/perf-results-v1.0.md`.
-- [ ] **6.5** Privacy audit trail: `npm run audit:privacy` clean on final `dist/`; DevTools network capture (cache disabled) during full workflow → zero outbound requests (PRD A3) — screenshot archived; storage dump contains only `tfx:` keys (G2).
+- [x] **6.5** Privacy audit trail: `npm run audit:privacy` clean on final `dist/`; DevTools network capture (cache disabled) during full workflow → zero outbound requests (PRD A3) — screenshot archived; storage dump contains only `tfx:` keys (G2).
 - [ ] **6.6** Edge/browser matrix: Chrome stable + beta, Edge; iframe-heavy sites; zoom levels; RTL-adjacent mixed text sanity.
 - [ ] **6.7** Beta program: 10–20 Thai testers (personas PRD §3), feedback form, triage board; block/critical bugs fixed before RC.
 
