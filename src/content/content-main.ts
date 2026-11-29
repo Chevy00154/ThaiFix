@@ -54,20 +54,63 @@ let mirrorHoverHandler: ((issue: Issue | null, rect: Rect | null) => void) | nul
 // against the shipped 25k dictionary via the segmenter; user words join the
 // known set live (content-main owns the chrome.storage wiring — engine stays
 // chrome-free per the boundary rule).
+// The dict-heavy objects are built LAZILY on first field use (§6.2: "Dictionary
+// parse (first field focus) ≤ 250 ms CPU") — the 6.4 browser bench measured a
+// 117 ms main-thread long task when this ran at script eval, and the host page
+// must load long-task-free. userDictStore is cheap and stays eager so the
+// storage wiring can populate it before any field is focused.
 const userDictStore = new UserDictStore();
-const segmenter = createSegmenter({ dict: loadDict().map, userDict: userDictStore.added });
-const validation = createEngineValidation({ segmenter, enDict: loadEnDict().set });
-const facade = createEngineFacade({
-  dict: loadDict().map,
-  userDict: userDictStore,
-  typos: loadTypos(),
-});
+
+interface Engine {
+  validation: ReturnType<typeof createEngineValidation>;
+  facade: ReturnType<typeof createEngineFacade>;
+}
+let engine: Engine | null = null;
+
+/** Build (once) and return the dict-backed engine pieces. Fail-soft caller. */
+function ensureEngine(): Engine {
+  if (engine !== null) return engine;
+  const segmenter = createSegmenter({ dict: loadDict().map, userDict: userDictStore.added });
+  const validation = createEngineValidation({ segmenter, enDict: loadEnDict().set });
+  const facade = createEngineFacade({
+    dict: loadDict().map,
+    userDict: userDictStore,
+    typos: loadTypos(),
+  });
+  engine = { validation, facade };
+  return engine;
+}
+
 let activeLayout: LayoutId = 'kedmanee'; // live from settings (task 5.2)
 let features: FeatureFlags = { layoutConvert: true, spell: true, advisory: false };
 let activeEnabled = true; // global master + this site's override (hot from 5.2)
+let diagnoseMode = false; // §6.4: enables performance.mark/measure pairs
+
+/**
+ * §6.4 measurement instrumentation: `tfx:convert` / `tfx:spellpass` /
+ * `tfx:overlay` performance.measure pairs, no-op (one branch) unless Diagnose
+ * mode is on — production emits zero telemetry. Marks carry counts only
+ * (Rule 3); field text never enters a name or mark.
+ */
+function timedRun(name: string, fn: () => void): void {
+  if (!diagnoseMode) {
+    fn();
+    return;
+  }
+  const startMark = `tfx:${name}-start`;
+  const endMark = `tfx:${name}-end`;
+  performance.mark(startMark);
+  try {
+    fn();
+  } finally {
+    performance.mark(endMark);
+    performance.measure(`tfx:${name}`, startMark, endMark);
+  }
+}
 
 /** Apply a settings snapshot to the live overlay + module state (hot, no reload). */
 function applySettings(settings: Settings): void {
+  diagnoseMode = settings.diagnose;
   setLogDebugEnabled(settings.diagnose);
   activeLayout = settings.layout;
   features = { ...settings.features };
@@ -117,6 +160,7 @@ export function handleConvertSelection(): void {
     return;
   }
 
+  const { validation } = ensureEngine();
   const outcome = convertLayout(source, 'qwerty', activeLayout, { validation });
   if (outcome === null) {
     log.debug('convert: nothing to fix');
@@ -152,15 +196,24 @@ function onFieldInput(field: ActiveField): void {
   card?.close(); // any edit invalidates the open card (UX §6: typing closes)
   highlightsCleared = false;
   const text = extractText(field);
-  const layoutIssues = features.layoutConvert
-    ? quickPathIssues(text, activeLayout, { validation })
-    : [];
-  const spellIssues = features.spell ? facade.check(text, { advisory: features.advisory }) : [];
+  const { validation, facade } = ensureEngine();
+  let layoutIssues: Issue[] = [];
+  if (features.layoutConvert) {
+    timedRun('convert', () => {
+      layoutIssues = quickPathIssues(text, activeLayout, { validation });
+    });
+  }
+  let spellIssues: Issue[] = [];
+  if (features.spell) {
+    timedRun('spellpass', () => {
+      spellIssues = facade.check(text, { advisory: features.advisory });
+    });
+  }
   const issues = [...layoutIssues, ...spellIssues].filter(
     (i) => !sessionIgnored.has(i.original), // เพิกเฉย = session-ignore (UX §5)
   );
   suggestionStore.setIssues(field.el, issues);
-  renderFieldIssues(field, issues);
+  timedRun('overlay', () => renderFieldIssues(field, issues));
   log.debug('quick-path staged issues', issues.length);
 }
 

@@ -84,7 +84,10 @@ export function createEngineFacade(deps: FacadeDeps): {
     userDict: userDict.added,
     typos: deps.typos,
   });
-  const spellCache = new Lru<SpellChecker extends { check(t: string): infer R } ? R : never>(256);
+  // 512 (not 256): a §6.1 budget field is ≤2000 chars ≈ ~430 tokens — a 256
+  // cache thrashed on every warm pass and made delta mode unreachable
+  // (found by the 6.4 benchmark; warm delta was ~7.5ms, now <1ms).
+  const spellCache = new Lru<SpellChecker extends { check(t: string): infer R } ? R : never>(512);
 
   /** Memoized spell check keyed by the checked string (token text or run text). */
   function memoSpell(s: string): ReturnType<SpellChecker['check']> {
