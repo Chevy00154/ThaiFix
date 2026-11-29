@@ -192,7 +192,7 @@ when `prefers-reduced-motion` or when the user has applied > 10 fixes in a sessi
 | `Esc` | card open | Close card. Highlights remain. |
 | `Esc` | card closed, highlights present | Clear highlights for this field until next edit. |
 | `↑ / ↓` | card open | Same as Tab cycling (accessible alternative). |
-| `Ctrl+Z` | after any fix | Native field undo restores previous text (guaranteed by replacement method — §7). |
+| `Ctrl+Z` | after any fix | Undo restores previous text — CE path: native undo; control path: extension-managed snapshot restore (errata #9, §7). |
 | Any typing | card open | Card closes immediately; new analysis cycle begins. |
 
 > Key handling lives in one capture-phase listener **on our card layer only**; the field's own
@@ -220,6 +220,14 @@ post: caret = start + suggestion.length; stats increment (counts only); toast (�
 
 **Round-trip validation rule:** extract → modify → re-extract must equal expected text; else
 rollback to original value (path A only) and abort. Contenteditable path B is inherently atomic.
+
+**Undo (errata #9, from task 6.2 browser verification):** path B enters the native undo stack
+via execCommand. Path A does **not** — Chromium keeps no native undo entry for script-set
+values, so `Ctrl+Z` after a path-A fix was a silent no-op. The extension therefore records a
+single-step pre-write snapshot per field and restores it on `Ctrl/Cmd+Z` when the fix is still
+the field's last change (`replacement.ts: tryUndoControl`); any user edit afterwards drops the
+snapshot and native undo proceeds. Verified in `test/integration/runner.mjs` (S1e) and unit
+contract tests (`test/unit/replacement.undo.test.ts`).
 
 ---
 
