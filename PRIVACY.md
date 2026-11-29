@@ -8,8 +8,9 @@
 
 This page summarizes the binding guarantees from
 [`.docs/1_PRD.md` §7](.docs/1_PRD.md) (guarantees G1–G5) and records the
-licensing of bundled data. The store-facing version of this document is
-finalized at task 6.12; this file is the repo-facing source of truth.
+licensing of bundled data. It is the repo-facing source of truth and is
+cross-checked line-by-line against the Chrome Web Store listing
+([`store/listing.md`](store/listing.md)).
 
 ## Guarantees (summary)
 
@@ -60,6 +61,25 @@ The guarantees above are not just review claims — they are re-runnable:
   non-local hosts** (A3) and **`chrome.storage` containing only `tfx:` keys**
   (G2). Dated evidence — the capture, the storage dump, and a rendered report
   screenshot — is archived under [`.docs/privacy/`](.docs/privacy/).
+
+## Web Store data-use disclosure mapping
+
+The Chrome Web Store privacy tab asks fixed categories. ThaiFix's answers,
+cross-checked against the guarantees above (task 6.12):
+
+| Store disclosure category                              | ThaiFix answer                                                                                                | Basis                                   |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Website content                                        | **Does not collect or use** — text is analyzed transiently in memory only; never stored, transmitted, or sold | G1, G2, G3                              |
+| Personal communications                                | **Does not collect**                                                                                          | G1, G3                                  |
+| Personally identifiable information                    | **Does not collect** — storage holds settings, your own dictionary words, and counters                        | G2                                      |
+| Health / Financial / Authentication information        | **Does not collect** — payment and password fields are hard-blocked before any read                           | G3                                      |
+| Advertising / Location / Web history / User activity   | **Does not collect**                                                                                          | G1, G2                                  |
+| Data sold / transferred for ads or credit              | **Never** — there are no servers to transfer to                                                               | G1                                      |
+| Data used for purposes unrelated to the single purpose | **Never**                                                                                                     | single-purpose statement, store listing |
+
+`host_permissions: http://*/*, https://*/*` exist solely so the content script
+can fix text in the field you are typing in, on every site you type on
+(justification line-by-line in the store listing).
 
 ## Contact
 
