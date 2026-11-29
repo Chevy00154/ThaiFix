@@ -28,7 +28,9 @@
     "test:integration": "node test/integration/runner.mjs",
     "audit:trail": "node scripts/privacy-trail.mjs",
     "zip:release": "node scripts/zip-release.mjs",
-    "store:assets": "node store/gen-assets.mjs"
+    "store:assets": "node store/gen-assets.mjs",
+    "bench:perf": "node scripts/bench-perf.mjs",
+    "bench:browser": "node scripts/bench-browser.mjs"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^2.1.9",
