@@ -12,6 +12,7 @@
 | [`.docs/4_DATA_MAPPING.md`](../docs/4_DATA_MAPPING.md) | layout tables, dictionaries, algorithms, golden test vectors |
 | [`.docs/5_AI_RULES.md`](../docs/5_AI_RULES.md)         | binding coding rules (for AI agents **and** humans)          |
 | [`.docs/6_TASKS.md`](../docs/6_TASKS.md)               | the master implementation checklist                          |
+| [`.docs/7_OPS.md`](../docs/7_OPS.md)                   | post-launch operations: triage, maintenance policy, owners   |
 
 If code and docs disagree, fix the docs first (in your PR), then code to the corrected spec.
 

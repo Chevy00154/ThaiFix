@@ -91,7 +91,7 @@ npm run bench:browser  # เกณฑ์มาตรฐานบนเบรา�
 
 - **Node 24+** (โปรเจกต์ใช้ TypeScript strict + import แบบมี `.ts` ให้ตัด type ได้โดยตรง)
 - **Zero runtime npm dependencies** — โค้ดที่ส่งเป็น bundle เดียวไม่พึ่งแพ็กเกจภายนอก
-- เอกสารหลัก (SSOT) ทั้งหมดอยู่ใน [`.docs/`](.docs/) — PRD, สถาปัตยกรรม, UX, แผนข้อมูล, กฎ AI, checklist
+- เอกสารหลัก (SSOT) ทั้งหมดอยู่ใน [`.docs/`](.docs/) — PRD, สถาปัตยกรรม, UX, แผนข้อมูล, กฎ AI, checklist, post-launch ops
 
 ## แผนที่ทาง / Roadmap
 
