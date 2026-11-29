@@ -229,7 +229,7 @@ async function clearData(): Promise<void> {
 
 function init(): void {
   fillI18n();
-  $('#version').textContent = `v${chrome.runtime.getManifest().version}`;
+  $('version').textContent = `v${chrome.runtime.getManifest().version}`;
 
   // 5.4
   void loadUserDict().then(renderDictList);
@@ -248,7 +248,7 @@ function init(): void {
   $<HTMLSelectElement>('opt-layout').addEventListener('change', () => void onSettingChange());
   $<HTMLSelectElement>('opt-theme').addEventListener('change', () => void onSettingChange());
   for (const id of ['opt-f-layout', 'opt-f-spell', 'opt-f-advisory']) {
-    $(`#${id}`).addEventListener('change', () => void onSettingChange());
+    $(id).addEventListener('change', () => void onSettingChange());
   }
 
   // 5.7

@@ -137,6 +137,11 @@ export function ensureOverlay(): OverlayHost | null {
   cardLayer.style.inset = '0';
   cardLayer.style.pointerEvents = 'none';
   cardLayer.style.zIndex = '2147483646';
+  // Card actions are clicks on the page surface: a real mousedown would move
+  // focus off the field (focusout teardown races the action). Keep the field
+  // focused while interacting with the card (UX §6 — keyboard flow continues
+  // on the field). Found by 6.2 E2E.
+  cardLayer.addEventListener('mousedown', (e) => e.preventDefault());
 
   current = {
     host,

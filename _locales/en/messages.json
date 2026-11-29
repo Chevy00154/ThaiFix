@@ -168,7 +168,11 @@
     "message": "Tab to select · Esc to dismiss"
   },
   "srAnnounce": {
-    "message": "Found $CLASS$ $ORIGINAL$ — press Enter to fix"
+    "message": "Found $CLASS$ $ORIGINAL$ — press Enter to fix",
+    "placeholders": {
+      "class": { "content": "$1" },
+      "original": { "content": "$2" }
+    }
   },
   "toastApplied": {
     "message": "Fixed — Ctrl+Z to undo"

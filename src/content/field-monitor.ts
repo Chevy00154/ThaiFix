@@ -66,6 +66,11 @@ export function startFieldMonitoring(cb: FieldMonitorCallbacks): () => void {
   let composeTimer: number | undefined;
   let lastQuickRunAt = 0;
   let lastActiveField: { el: MonitoredField; kind: FieldKind } | null = null;
+  // Trailing edge of the quick-path throttle (§6.3): a fast typing burst must
+  // still be analyzed once the 100 ms window closes — otherwise the final
+  // state of the burst is never checked (found by the 6.2 E2E matrix).
+  let trailingTimer: number | undefined;
+  let trailingField: { el: MonitoredField; kind: FieldKind } | null = null;
 
   const onFocusIn = (e: FocusEvent): void => {
     try {
@@ -130,10 +135,37 @@ export function startFieldMonitoring(cb: FieldMonitorCallbacks): () => void {
       const target = e.composedPath()[0];
       const kind = classifyField(target instanceof Element ? target : null);
       if (kind === null) return;
+      const field = { el: target as MonitoredField, kind };
       const now = Date.now();
-      if (now - lastQuickRunAt < QUICK_PATH_THROTTLE_MS) return; // §6.3
+      if (now - lastQuickRunAt < QUICK_PATH_THROTTLE_MS) {
+        // Inside the window → trailing edge: one run with the LATEST state
+        // once the window closes (§6.3 leading/trailing throttle).
+        trailingField = field;
+        if (trailingTimer === undefined) {
+          trailingTimer = setTimeout(
+            () => {
+              trailingTimer = undefined;
+              if (suspended) return; // burst ended mid-composition — drop
+              const f = trailingField;
+              trailingField = null;
+              if (f !== null) {
+                lastQuickRunAt = Date.now();
+                cb.onInput(f);
+              }
+            },
+            QUICK_PATH_THROTTLE_MS - (now - lastQuickRunAt),
+          ) as unknown as number;
+        }
+        return;
+      }
+      // Leading edge: a fresh run supersedes any pending trailing state.
+      if (trailingTimer !== undefined) {
+        clearTimeout(trailingTimer);
+        trailingTimer = undefined;
+        trailingField = null;
+      }
       lastQuickRunAt = now;
-      cb.onInput({ el: target as MonitoredField, kind });
+      cb.onInput(field);
     } catch {
       log.warn(
         'field input handler failed: ' +
@@ -155,5 +187,6 @@ export function startFieldMonitoring(cb: FieldMonitorCallbacks): () => void {
     document.removeEventListener('compositionend', onCompositionEnd, true);
     document.removeEventListener('input', onInput as EventListener, true);
     if (composeTimer !== undefined) clearTimeout(composeTimer);
+    if (trailingTimer !== undefined) clearTimeout(trailingTimer);
   };
 }

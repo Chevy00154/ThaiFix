@@ -168,7 +168,11 @@
     "message": "Tab ใช้คำที่เลือก · Esc ปิด"
   },
   "srAnnounce": {
-    "message": "พบข้อผิดพลาด$CLASS$ $ORIGINAL$ — กด Enter เพื่อแก้"
+    "message": "พบข้อผิดพลาด$CLASS$ $ORIGINAL$ — กด Enter เพื่อแก้",
+    "placeholders": {
+      "class": { "content": "$1" },
+      "original": { "content": "$2" }
+    }
   },
   "toastApplied": {
     "message": "แก้แล้ว — Ctrl+Z เพื่อย้อน"

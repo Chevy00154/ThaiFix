@@ -8,10 +8,13 @@
  * Undo behavior:
  *   • contenteditable path uses document.execCommand('insertText') → the
  *     browser's native undo stack records it (Ctrl+Z restores).
- *   • control path uses the native value setter + a genuine InputEvent so
- *     frameworks (React/Vue controlled inputs) re-render correctly; native
- *     Ctrl+Z for script-set control values is browser-verified in the
- *     Phase 4 integration suite and task 6.3 QA matrix.
+ *   • control path: Chromium does NOT create native undo entries for
+ *     script-set values (browser-verified in the 6.2 integration suite —
+ *     Ctrl+Z after a fix was a no-op). The extension therefore records a
+ *     single-step snapshot before each control write (recordUndo dep) and
+ *     tryUndoControl() restores it on Ctrl/Cmd+Z when our write is still the
+ *     field's last change; any user edit afterwards drops the snapshot and
+ *     native undo proceeds (UX §4.5 toast promise).
  *   • In-module guarantee for both paths: extract → validate → modify →
  *     re-extract; on any mismatch the control path rolls back to the exact
  *     original value and aborts (UX §7 fallback).
@@ -93,6 +96,10 @@ export interface ControlDeps {
   setSelection(caret: number): void;
   /** Re-read the field value (round-trip check). */
   getValue(): string;
+  /** Caret position before the write (undo restore anchor). */
+  getSelection?(): number;
+  /** Record the pre-write state for extension-managed undo (Ctrl+Z). */
+  recordUndo?(prevValue: string, prevCaret: number, fixedValue: string): void;
 }
 
 /**
@@ -104,6 +111,7 @@ export function replaceInControlWith(deps: ControlDeps, req: ReplaceRequest): Re
   const plan = computeReplacement(before, req);
   if (!plan.ok) return plan;
 
+  const prevCaret = deps.getSelection?.() ?? before.length;
   deps.setValue(plan.nextText);
   if (deps.getValue() !== plan.nextText) {
     // Round-trip failure (site re-rendered under us) → restore original, abort.
@@ -113,6 +121,7 @@ export function replaceInControlWith(deps: ControlDeps, req: ReplaceRequest): Re
   }
   deps.dispatchInput(req.suggestion);
   deps.setSelection(plan.caret);
+  deps.recordUndo?.(before, prevCaret, plan.nextText);
   return { ok: true, caret: plan.caret };
 }
 
@@ -142,9 +151,43 @@ export function replaceInControl(el: ControlField, req: ReplaceRequest): Replace
       },
       setSelection: (caret) => el.setSelectionRange(caret, caret),
       getValue: () => el.value,
+      getSelection: () => el.selectionStart ?? el.value.length,
+      recordUndo: (prevValue, prevCaret, fixedValue) => {
+        undoSnapshots.set(el, { prevValue, prevCaret, fixedValue });
+      },
     },
     req,
   );
+}
+
+/** Single-step undo state per field — extension-managed (doc comment above). */
+interface UndoSnapshot {
+  prevValue: string;
+  prevCaret: number;
+  /** Value right after our write; a mismatch means the user edited since. */
+  fixedValue: string;
+}
+const undoSnapshots = new WeakMap<ControlField, UndoSnapshot>();
+
+/**
+ * Restore the pre-fix value on Ctrl/Cmd+Z when our write is still the field's
+ * last change. Returns false when there is no snapshot (native undo proceeds)
+ * or the field changed since the fix (snapshot dropped as stale).
+ */
+export function tryUndoControl(el: ControlField): boolean {
+  const snap = undoSnapshots.get(el);
+  if (snap === undefined) return false;
+  undoSnapshots.delete(el); // single-step: consumed on first Ctrl+Z either way
+  if (el.value !== snap.fixedValue) return false;
+  const setter = nativeSetterFor(el);
+  if (setter === null) return false;
+  setter.call(el, snap.prevValue);
+  el.dispatchEvent(
+    new InputEvent('input', { bubbles: true, data: undefined, inputType: 'historyUndo' }),
+  );
+  const caret = Math.min(snap.prevCaret, snap.prevValue.length);
+  el.setSelectionRange(caret, caret);
+  return true;
 }
 
 /** Production contenteditable path (UX §7 path B — natively undoable). */

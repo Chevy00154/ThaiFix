@@ -9,7 +9,7 @@
  * Logging rule: static enum strings + counts only — never field values or
  * anything derived from user content (Rule 3; the log sink can't accept it).
  */
-import { log } from '../shared/log.ts';
+import { log, setLogDebugEnabled } from '../shared/log.ts';
 import { isMsg } from '../shared/messages.ts';
 import type { Issue } from '../shared/types.ts';
 import { convertLayout, quickPathIssues } from '../engine/layout/converter.ts';
@@ -29,7 +29,7 @@ import {
 } from '../shared/settings.ts';
 import { startFieldMonitoring, type MonitoredField } from './field-monitor.ts';
 import { suggestionStore } from './suggestion-store.ts';
-import { replaceInContentEditable, replaceInControl } from './replacement.ts';
+import { replaceInContentEditable, replaceInControl, tryUndoControl } from './replacement.ts';
 import { ensureOverlay, type OverlayHost } from './overlay/overlay-host.ts';
 import { registerCeHitHandlers } from './overlay/highlight.ts';
 import type { Rect } from './overlay/tooltip.ts';
@@ -68,6 +68,7 @@ let activeEnabled = true; // global master + this site's override (hot from 5.2)
 
 /** Apply a settings snapshot to the live overlay + module state (hot, no reload). */
 function applySettings(settings: Settings): void {
+  setLogDebugEnabled(settings.diagnose);
   activeLayout = settings.layout;
   features = { ...settings.features };
   const wasEnabled = activeEnabled;
@@ -449,6 +450,20 @@ function init(): void {
       'keydown',
       (e) => {
         if (activeField === null) return;
+        // Ctrl/Cmd+Z: extension-managed single-step undo for the control path.
+        // Native undo has no entry for script-set values (found by 6.2 E2E) —
+        // restore from the replacement snapshot when our write is still the
+        // field's last change; otherwise native undo proceeds (UX §4.5).
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'z') {
+          const el = activeField.el;
+          if (
+            (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) &&
+            tryUndoControl(el)
+          ) {
+            e.preventDefault();
+            return;
+          }
+        }
         if (e.altKey || e.ctrlKey || e.metaKey) return; // global combos pass through
         const c = card;
         const cardOpen = c !== null && c.isOpen;

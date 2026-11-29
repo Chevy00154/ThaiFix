@@ -175,6 +175,13 @@ export function renderControlIssues(
     const ghost = document.createElement('div');
     ghost.className = 'tfx-ghost';
     overlay.mirrorLayer.append(ghost);
+    // Squiggles capture pointer events (hit area). Without this, the real
+    // mousedown moves focus off the field → focusout teardown deletes the
+    // ghost before the click lands → the card never opens (found by 6.2 E2E).
+    ghost.addEventListener('mousedown', (e) => {
+      const target = e.target as HTMLElement | null;
+      if (target !== null && target.classList.contains('tfx-squiggle')) e.preventDefault();
+    });
     ghost.addEventListener('click', (e) => {
       const target = e.target as HTMLElement | null;
       if (target === null || !target.classList.contains('tfx-squiggle')) return;

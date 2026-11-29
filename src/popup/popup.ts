@@ -43,7 +43,7 @@ function $<T extends HTMLElement>(id: string): T {
 }
 
 function renderStatus(host: string | null, settings: Settings, siteEnabled: boolean): void {
-  const badge = $('#site-badge');
+  const badge = $('site-badge');
   const status = !settings.enabled
     ? t('popupStatusOffGlobal')
     : host === null
@@ -77,7 +77,7 @@ async function refresh(): Promise<void> {
     site = siteResp as SiteStateResponse;
   }
 
-  const hostLabel = $('#site-host');
+  const hostLabel = $('site-host');
   const siteToggle = $<HTMLInputElement>('site-toggle');
   const host = site?.host ?? null;
   hostLabel.textContent = host ?? t('popupSiteUnavailable');
@@ -107,7 +107,7 @@ async function onMasterChange(): Promise<void> {
 }
 
 async function onSiteChange(): Promise<void> {
-  const host = $('#site-host').textContent ?? '';
+  const host = $('site-host').textContent ?? '';
   const checked = $<HTMLInputElement>('site-toggle').checked;
   if (host.length === 0) return;
   try {
@@ -138,14 +138,14 @@ async function onFeatureChange(): Promise<void> {
 
 function init(): void {
   fillI18n();
-  $('#version').textContent = `v${chrome.runtime.getManifest().version}`;
-  $('#open-options').addEventListener('click', () => {
+  $('version').textContent = `v${chrome.runtime.getManifest().version}`;
+  $('open-options').addEventListener('click', () => {
     void chrome.runtime.openOptionsPage();
   });
-  $('#master-toggle').addEventListener('change', () => void onMasterChange());
-  $('#site-toggle').addEventListener('change', () => void onSiteChange());
+  $('master-toggle').addEventListener('change', () => void onMasterChange());
+  $('site-toggle').addEventListener('change', () => void onSiteChange());
   for (const id of ['feature-layout', 'feature-spell', 'feature-advisory']) {
-    $(`#${id}`).addEventListener('change', () => void onFeatureChange());
+    $(id).addEventListener('change', () => void onFeatureChange());
   }
   $<HTMLSelectElement>('layout-select').addEventListener('change', (e) => {
     void persist({ layout: (e.target as HTMLSelectElement).value as LayoutId }).catch(() =>
@@ -254,6 +254,9 @@ async function finishWizard(): Promise<void> {
 
 try {
   init();
-} catch {
-  log.error('popup init failed');
+} catch (e) {
+  log.error(
+    'popup init failed: ' +
+      (e instanceof Error ? e.name + ': ' + e.message.slice(0, 60) : String(e).slice(0, 60)),
+  );
 }
