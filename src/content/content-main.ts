@@ -268,38 +268,7 @@ function applySelectedFromCard(): void {
     card.close();
     return;
   }
-  const result =
-    activeField.kind === 'contenteditable'
-      ? replaceInContentEditable(activeField.el, {
-          start: issue.range.start,
-          end: issue.range.end,
-          original: issue.original,
-          suggestion: suggestionText,
-        })
-      : replaceInControl(activeField.el as HTMLInputElement | HTMLTextAreaElement, {
-          start: issue.range.start,
-          end: issue.range.end,
-          original: issue.original,
-          suggestion: suggestionText,
-        });
-  if (result.ok) {
-    sessionFixes += 1;
-    incrementStats(issue.type);
-    showToast(activeField, issue.range.start);
-    highlightsCleared = false;
-    card.close();
-    if (
-      activeField.el instanceof HTMLInputElement ||
-      activeField.el instanceof HTMLTextAreaElement
-    ) {
-      const caret = result.caret;
-      activeField.el.setSelectionRange(caret, caret);
-    }
-    onFieldInput(activeField); // live re-check
-  } else {
-    log.warn('kbd apply FAILED (round-trip)');
-    card.close();
-  }
+  applyFix(activeField, issue, suggestionText);
 }
 
 /** Counts only — settings-shaped data, never text (PRD G2). */
@@ -387,10 +356,20 @@ function applyFix(field: ActiveField, issue: Issue, suggestionText: string): voi
       ? replaceInContentEditable(field.el, req)
       : replaceInControl(field.el as HTMLInputElement | HTMLTextAreaElement, req);
   if (result.ok) {
+    // Canonical side effects for EVERY apply (click + keyboard). The mouse
+    // path (onApply → applyFix) was missing the toast/stats/habituation the
+    // keyboard path had — found by the 6.9 store screenshots (no toast).
+    sessionFixes += 1;
+    incrementStats(issue.type);
+    showToast(field, issue.range.start);
+    highlightsCleared = false;
     closeCardAndRefocus(field);
+    if (field.el instanceof HTMLInputElement || field.el instanceof HTMLTextAreaElement) {
+      field.el.setSelectionRange(result.caret, result.caret);
+    }
     onFieldInput(field); // live re-check: issues refresh after the edit
   } else {
-    log.debug('card apply skipped'); // static reason only
+    log.warn('apply FAILED (round-trip)');
     card?.close();
   }
 }

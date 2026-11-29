@@ -113,6 +113,14 @@ function render(overlay: OverlayHost, binding: GhostBinding): void {
   ghost.append(textNode);
 
   for (const squiggle of ghost.querySelectorAll('.tfx-squiggle')) squiggle.remove();
+  // Range rects are VIEWPORT coordinates; the squiggle is absolutely
+  // positioned inside the ghost, whose offsets resolve against the ghost's
+  // PADDING box. Convert once per render — writing viewport coords directly
+  // double-offsets every squiggle by the ghost origin (found by the 6.9
+  // store screenshots: the wave drifted with the field position).
+  const ghostBox = ghost.getBoundingClientRect();
+  const boxLeft = ghostBox.left + ghost.clientLeft;
+  const boxTop = ghostBox.top + ghost.clientTop;
   const range = document.createRange();
   for (const issue of issues) {
     range.setStart(textNode, issue.range.start);
@@ -128,20 +136,24 @@ function render(overlay: OverlayHost, binding: GhostBinding): void {
       const issueRef = issue;
       el.addEventListener('mouseenter', () => {
         const b = bindings.get(field);
-        if (b?.handlers.onIssueHover !== undefined)
+        if (b?.handlers.onIssueHover !== undefined) {
+          // Viewport coords (the card layer is viewport-positioned) —
+          // offsetLeft is ghost-local and double-offsets the card.
+          const hr = el.getBoundingClientRect();
           b.handlers.onIssueHover(issueRef, {
-            left: el.offsetLeft,
-            top: el.offsetTop,
-            right: el.offsetLeft + el.offsetWidth,
-            bottom: el.offsetTop + el.offsetHeight,
+            left: hr.left,
+            top: hr.top,
+            right: hr.right,
+            bottom: hr.bottom,
           });
+        }
       });
       el.addEventListener('mouseleave', () => {
         const b = bindings.get(field);
         if (b?.handlers.onIssueHover !== undefined) b.handlers.onIssueHover(null, null);
       });
-      el.style.left = `${rect.left}px`;
-      el.style.top = `${rect.bottom - 3}px`;
+      el.style.left = `${rect.left - boxLeft}px`;
+      el.style.top = `${rect.bottom - 3 - boxTop}px`;
       el.style.width = `${rect.width}px`;
       el.style.backgroundImage = (dark ? DARK_SQUIGGLE_URI : SQUIGGLE_URI)[issue.type];
       ghost.append(el);
